@@ -11,10 +11,11 @@
   let rows=[],assets={},stories=[],syncText='行情快照',refreshing=false, chartPoints=[],activeDetail=null;
   let pendingTimer=0;
   const watch=new Set(read('ml-stars',[]));
-  const state={view:'overview',a:'SOL',b:'ETH',period:30,type:'all',search:'',tag:'',chain:'',minVol:0,
+  const state={view:'overview',a:'BTC',b:'ETH',period:30,type:'focus',search:'',tag:'',chain:'',minVol:0,
     advanced:false,order:'score',descending:true,page:1,newsText:'',newsDir:'all',newsSource:'all'};
   const screens={
-    overview:['MARKET OVERVIEW','市场总览','从相对强弱、交易流动性与消息面，筛选 Bitget 上的研究标的。'],
+    overview:['MARKET OVERVIEW','市场总览','关注宏观节点、市场情绪，以及重点资产的盘口与潜在清算区。'],
+    radar:['MACRO CALENDAR','宏观雷达','查看未来公布时间、预测市场定价，以及不同结果可能如何影响风险资产。'],
     compare:['RATIO RESEARCH','比率研究','用同一报价币和对齐的日线，比较两项资产的相对表现。'],
     news:['NEWS MONITOR','消息追踪','追溯消息来源，同时查看可能的影响与反向证据。'],
     watch:['WATCHLIST','我的自选','持续跟踪你标星的研究标的，自选保存在当前浏览器。']
@@ -35,7 +36,7 @@
   }
   function nav(view) {
     if(!screens[view])view='overview';
-    if(state.view!==view)state.page=1;
+    if(state.view!==view){state.page=1;if(view==='watch')state.type='all';}
     state.view=view;
     document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     const [label,title,subtitle]=screens[view];
@@ -80,7 +81,7 @@
   }
   function filtered() {
     const q=state.search.trim().toLowerCase();
-    return rows.filter(r=>(state.view!=='watch'||watch.has(r.t)) && (state.type==='all'||(state.type==='stock')===r.stock) &&
+    return rows.filter(r=>(state.view!=='watch'||watch.has(r.t)) && (state.type==='all'||(state.type==='focus'?Radar.tickers.includes(r.t):(state.type==='stock')===r.stock)) &&
       (!state.tag||sector[r.t]===state.tag)&&(!state.chain||chains[r.t]===state.chain)&&(!state.minVol||r.volume>=state.minVol) &&
       (!q||[r.base,r.symbol,r.name,sector[r.t],chains[r.t]].some(s=>s?.toLowerCase().includes(q))))
       .sort((a,b)=>{const x=a[state.order],y=b[state.order];if(x===null)return y===null?a.t.localeCompare(b.t):1;if(y===null)return -1;return (state.descending?y-x:x-y)||a.t.localeCompare(b.t);});
@@ -95,7 +96,7 @@
       <div class="pager"><span>${visible.length?`显示 ${start+1}–${start+visible.length} / `:''}共 ${list.length} 项</span><div><button data-page="-1" aria-label="上一页" ${state.page===1?'disabled':''}>‹</button>${state.page} / ${pageCount}<button data-page="1" aria-label="下一页" ${state.page===pageCount?'disabled':''}>›</button></div></div>`;
   }
   function screen() {
-    const labels=[['all','全部资产'],['crypto','加密货币'],['stock','美股代币']];
+    const labels=[['focus','重点五币'],['all','全部资产'],['crypto','加密货币'],['stock','美股代币']];
     const tags=Object.keys(Object.fromEntries(Object.values(sector).map(t=>[t,1]))),ecos=[...new Set(Object.values(chains))];
     const active=Boolean(state.tag||state.chain||state.minVol);
     return `<section class="panel screener"${state.view==='watch'?' style="margin-top:0"':''}><div class="screen-head"><h2>${ico('grid')} ${state.view==='watch'?'自选标的':'资产筛选器'} <span class="count">${state.view==='watch'?rows.filter(r=>watch.has(r.t)).length:rows.length}</span></h2>${btn('method',ico('info')+' 评分方法','small-link')}</div>
@@ -127,8 +128,10 @@
     if(state.view==='overview')content.innerHTML=`<div class="overview-grid">${chart()}${pulse()}</div>${screen()}<section class="panel news-section"><div class="section-title"><div class="head-label">${ico('news')}<h2>消息追踪</h2></div>${btn('news','全部消息 ↗','small-link')}</div>${newsList(stories,3)}</section>`;
     else if(state.view==='compare')content.innerHTML=comparison();
     else if(state.view==='watch')content.innerHTML=screen();
-    else content.innerHTML=newsPage();
-    syncStatus();bindChart();
+    else if(state.view==='radar')content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div>';
+    else content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div><h2 class="news-separator">标的消息与公告</h2>'+newsPage();
+    if(state.view==='overview')content.insertAdjacentHTML('afterbegin','<div id="market-signals"></div><div id="market-flow"></div>');
+    Radar.render();Radar.refresh();syncStatus();bindChart();
   }
   function bindChart() {
     const area=$('.chart-area'),tip=area?.querySelector('.chart-tip'),cross=area?.querySelector('#cross');
@@ -163,7 +166,7 @@
       <h3>推荐指数　${r.score??'—'} <small class="muted">/ 100</small></h3>${r.parts?r.parts.map(([k,v,max])=>`<div class="factor"><span>${k}</span><span><i style="width:${v/max*100}%"></i></span><b>${fmt(v,1)} / ${max}</b></div>`).join(''):'<p class="note">报价、历史或流动性数据不足，综合评分暂缺。</p>'}
       <h3>利好线索</h3><p class="analysis-line">${esc(pos.join(' ')||'当前指标和近期已收录消息中，暂无明确利好。')}</p><h3>利空与风险</h3><p class="analysis-line">${esc(neg.join(' ')||'当前指标和近期已收录消息中，暂无明确利空。')}</p>
       <div class="detail-actions"><button class="btn primary" data-research="${t}">${ico('exchange')} 与同类对比</button><button class="btn" data-star="${t}">${ico('star')} ${watch.has(t)?'移出自选':'加入自选'}</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.bitget.com/spot/${encodeURIComponent(r.symbol)}">Bitget 交易页 ↗</a></div>
-      <h3>关联消息 · ${r.news.length}</h3><div class="detail-news">${r.news.slice(0,5).map(n=>newsCard(n,data.at)).join('')||'<p class="note">当前来源中没有匹配记录，消息项取中性基准 5 分。</p>'}</div>`);
+      ${Radar.nextImpact()}<h3>关联消息 · ${r.news.length}</h3><div class="detail-news">${r.news.slice(0,5).map(n=>newsCard(n,data.at)).join('')||'<p class="note">当前来源中没有匹配记录，消息项取中性基准 5 分。</p>'}</div>`);
   }
   function method() {
     activeDetail=null;
@@ -251,7 +254,7 @@
     }catch{syncText='接口未连通，显示快照';}
     finally{refreshing=false;syncStatus();}
   }
-  $('#refresh').onclick=refresh;
+  $('#refresh').onclick=()=>{Radar.refresh(true);refresh();};
   window.addEventListener('hashchange',()=>nav(location.hash.slice(1)));
   recalc();nav(location.hash.slice(1));
   setTimeout(refresh,500);
