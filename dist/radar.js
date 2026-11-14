@@ -88,7 +88,7 @@
   function heatPanel(m){
     if(!m)return '<div class="empty">该合约的可核验日内数据暂缺。</div>';
     const g=R.scenarioBins(m),ny=g.cells.length,nx=g.cells[0].length;
-    const color=v=>{if(!v||!g.max)return '#21382f';const stops=['#294638','#345847','#3e7057','#609063','#92b573','#d6d986','#f5d176'];return stops[Math.min(stops.length-1,Math.floor(Math.sqrt(v/g.max)*stops.length))];};
+    const color=v=>{if(!v||!g.max)return '#292839';const stops=['#35334a','#464361','#5f587a','#807395','#ad8caa','#d6a497','#f1cc91'];return stops[Math.min(stops.length-1,Math.floor(Math.sqrt(v/g.max)*stops.length))];};
     let r=state.cell?.r,c=state.cell?.c;
     if(r==null||c==null){c=nx-1;r=g.cells.reduce((best,row,i)=>row[c].sum>g.cells[best][c].sum?i:best,0);}
     const val=g.cells[r][c],p0=g.lo+r*(g.hi-g.lo)/ny,p1=g.lo+(r+1)*(g.hi-g.lo)/ny;

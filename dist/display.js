@@ -14,7 +14,7 @@
   const date=n=>Number.isFinite(+n)?new Date(+n).toISOString().slice(0,10):'—';
   const clock=n=>new Date(n).toISOString().slice(11,16);
   const short=n=>date(n).slice(5).replace('-','/');
-  const colors={DOGE:'#af9040',SHIB:'#d76739',PEPE:'#58954d',WIF:'#9a8573',BONK:'#ce823f',FLOKI:'#b08a4b',PENGU:'#5885a4',SUI:'#5994b5',BNB:'#af8d27',AVAX:'#cc534e',ADA:'#416eae',BGB:'#1f9091',LINK:'#406ab8',UNI:'#c65e8e',AAVE:'#7768a1',RNVDA:'#689334',RAAPL:'#626b66',RTSLA:'#b45650',RAMD:'#9d5a4e',RMSFT:'#647f9d',RENDER:'#bc6254',TAO:'#454c4b',XRP:'#42555a'};
+  const colors={DOGE:'#af9040',SHIB:'#d76739',PEPE:'#7b7398',WIF:'#9a8573',BONK:'#ce823f',FLOKI:'#b08a4b',PENGU:'#5885a4',SUI:'#5994b5',BNB:'#af8d27',AVAX:'#cc534e',ADA:'#416eae',BGB:'#577399',LINK:'#406ab8',UNI:'#c65e8e',AAVE:'#7768a1',RNVDA:'#74708e',RAAPL:'#646370',RTSLA:'#b45650',RAMD:'#9d5a4e',RMSFT:'#647f9d',RENDER:'#bc6254',TAO:'#454c4b',XRP:'#42555a'};
   const symbols={DOGE:'Ð',SHIB:'S',PEPE:'P',WIF:'W',BONK:'B',AVAX:'Λ',TAO:'τ',SUI:'S',UNI:'U',RNVDA:'N',RAAPL:'A',RTSLA:'T',RMSFT:'M',RAMD:'A'};
   function coin(t) {
     const graphics={SOL:'<g fill="currentColor"><path d="M5 4h16l-4 4H1zM1 10h16l4 4H5zm4 6h16l-4 4H1z"/></g>',ETH:'<path fill="#fff" d="m12 1 6.4 10.6-6.4 3.6-6.4-3.6z"/><path fill="#c5cef1" d="m12 23 6.4-9.8-6.4 3.7-6.4-3.7z"/><path fill="#aab9ea" d="M12 1v14.2l6.4-3.6z"/>'};
@@ -26,7 +26,7 @@
     if(pts.length<2)return '<span class="muted">—</span>';
     const lo=Math.min(...pts),hi=Math.max(...pts);
     const path=pts.map((p,i)=>(2+i*62/(pts.length-1)).toFixed(1)+','+(hi===lo?12:22-(p-lo)/(hi-lo)*19).toFixed(1)).join(' ');
-    return `<svg viewBox="0 0 66 26" class="spark" preserveAspectRatio="none" aria-label="最近七日收盘走势"><polyline points="${path}" fill="none" stroke="${pts.at(-1)>=pts[0]?'#588761':'#bb7c6b'}" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+    return `<svg viewBox="0 0 66 26" class="spark" preserveAspectRatio="none" aria-label="最近七日收盘走势"><polyline points="${path}" fill="none" stroke="${pts.at(-1)>=pts[0]?'#7689bc':'#be8074'}" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
   }
   function plot(series,anchor,days,endpoint,live) {
     const start=anchor-days*DAY;
@@ -42,14 +42,14 @@
     let grid='';
     for(let i=0;i<=3;i++) {
       const y=top+(bottom-top)*i/3;
-      grid+=`<path d="M0 ${y}H${right}" stroke="#6a816b" stroke-opacity=".30" stroke-dasharray="3 4"/><text x="639" y="${y+3}" text-anchor="end">${ratio(hi-(hi-lo)*i/3)}</text>`;
+      grid+=`<path d="M0 ${y}H${right}" stroke="#88859a" stroke-opacity=".30" stroke-dasharray="3 4"/><text x="639" y="${y+3}" text-anchor="end">${ratio(hi-(hi-lo)*i/3)}</text>`;
     }
     for(let i=0;i<=4;i++) {
       const x=right*i/4;
-      grid+=`<path d="M${x} ${top}V${bottom}" stroke="#7e957d" stroke-opacity=".12" stroke-dasharray="2 5"/><text x="${x}" y="141" text-anchor="${i===0?'start':i===4?'end':'middle'}">${short(first+(anchor-first)*i/4)}</text>`;
+      grid+=`<path d="M${x} ${top}V${bottom}" stroke="#8f89a2" stroke-opacity=".12" stroke-dasharray="2 5"/><text x="${x}" y="141" text-anchor="${i===0?'start':i===4?'end':'middle'}">${short(first+(anchor-first)*i/4)}</text>`;
     }
     const last=points.at(-1);
-    const html=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${days} 日价格比率走势"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#afda90" stop-opacity=".27"/><stop offset="1" stop-color="#afda90" stop-opacity=".01"/></linearGradient></defs><g fill="#a6b7a3" font-family="Consolas,monospace" font-size="9.5">${grid}</g><path d="${line} L${last.x} ${bottom} L${points[0].x} ${bottom} Z" fill="url(#fill)"/><path d="${line}" fill="none" stroke="#c8e899" stroke-width="2.25" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="${last.x}" cy="${last.y}" rx="5" ry="5" fill="#d5f2a2" opacity=".18"/><circle cx="${last.x}" cy="${last.y}" r="2.8" fill="#d5f2a2"/><line id="cross" y1="${top}" y2="${bottom}" stroke="#d3e3bf" stroke-dasharray="3 3" opacity="0"/></svg><div class="chart-tip" hidden></div>`;
+    const html=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${days} 日价格比率走势"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c5b5e2" stop-opacity=".27"/><stop offset="1" stop-color="#c5b5e2" stop-opacity=".01"/></linearGradient></defs><g fill="#b9b5c7" font-family="Consolas,monospace" font-size="9.5">${grid}</g><path d="${line} L${last.x} ${bottom} L${points[0].x} ${bottom} Z" fill="url(#fill)"/><path d="${line}" fill="none" stroke="#d5cbf3" stroke-width="2.25" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="${last.x}" cy="${last.y}" rx="5" ry="5" fill="#e0d9ff" opacity=".18"/><circle cx="${last.x}" cy="${last.y}" r="2.8" fill="#e0d9ff"/><line id="cross" y1="${top}" y2="${bottom}" stroke="#e1daee" stroke-dasharray="3 3" opacity="0"/></svg><div class="chart-tip" hidden></div>`;
     return {html,points};
   }
   function newsCard(n,at) {

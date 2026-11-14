@@ -14,7 +14,7 @@
   const state={view:'overview',a:'BTC',b:'ETH',period:30,type:'focus',search:'',tag:'',chain:'',minVol:0,
     advanced:false,order:'score',descending:true,page:1,newsText:'',newsDir:'all',newsSource:'all'};
   const screens={
-    bottom:['BTC DAILY STUDY','抄底指标','用 AHR999 观察估值，用四条 EMA 检查跌势是否减弱。可按日期回放当时可见的证据。'],
+    bottom:['BITCOIN / DAILY STUDY','抄底指标',''],
     overview:['MARKET OVERVIEW','市场总览','关注宏观节点、市场情绪，以及重点资产的盘口与潜在清算区。'],
     radar:['MACRO CALENDAR','宏观雷达','查看未来公布时间、预测市场定价，以及不同结果可能如何影响风险资产。'],
     compare:['RATIO RESEARCH','比率研究','用同一报价币和对齐的日线，比较两项资产的相对表现。'],
@@ -39,7 +39,7 @@
   function nav(view) {
     if(!screens[view])view='overview';
     if(state.view!==view){state.page=1;if(view==='watch')state.type='all';}
-    state.view=view;
+    state.view=view;document.body.dataset.view=view;
     document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     const [label,title,subtitle]=screens[view];
     $('#section-label').textContent=label;$('#page-title').textContent=title;$('#subtitle').textContent=subtitle;

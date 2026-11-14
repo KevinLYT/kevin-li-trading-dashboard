@@ -54,30 +54,48 @@
       const trough=window.reduce((best,x)=>x.l<=best.l?x:best);
       const peak=Math.max(...out.slice(trough.i-63,trough.i).map(x=>x.h));
       const drawdown=1-trough.l/peak;
-      const stable=i-trough.i>=5 && out.slice(i-2,i+1).every(x=>x.c>x.ema[21]) && current[21]>out[i-5].ema[21];
-      const middle=out.slice(i-2,i+1).every(x=>x.c>x.ema[55])&&current[55]>out[i-5].ema[55];
+      const streak={};
+      for(const p of [21,55]){
+        streak[p]=0;
+        for(let j=i;j>i-3&&out[j].c>out[j].ema[p];j--)streak[p]++;
+      }
+      const rising21=current[21]>out[i-5].ema[21],rising55=current[55]>out[i-5].ema[55];
+      const stable=i-trough.i>=5 && streak[21]===3 && rising21;
+      const middle=streak[55]===3 && rising55;
       const long100=c>current[100]&&current[100]>=out[i-10].ema[100];
       const long200=c>current[200]&&current[200]>=out[i-20].ema[200];
       const floor=Math.min(...window.map(x=>x.ahr??Infinity));
       const valuation=floor<.45&&ahr<1.2;
       const stretch=c/current[55]-1;
-      Object.assign(r,{troughDate:trough.t,trough:trough.l,drawdown,lowAge:i-trough.i,floor,stretch,
+      Object.assign(r,{troughDate:trough.t,trough:trough.l,drawdown,lowAge:i-trough.i,floor,stretch,streak,rising21,rising55,
         checks:[drawdown>=.15,stable,middle,long100,long200,valuation,stretch<=.12]});
       r.stage=!r.checks[0]?0:!stable?1:!middle?2:r.checks.every(Boolean)?4:3;
     }
     return out;
   }
-  // Evaluate only completed, equally long observation windows; outcome data is never used by study().
+  function outcome(rows,i,asof){
+    const r=rows[i],after=rows.slice(i+1,Math.min(i+30,asof)+1);
+    const ret=n=>i+n<=asof?rows[i+n].c/r.c-1:null;
+    return {i,ret7:ret(7),ret30:ret(30),ret90:ret(90),
+      risk:after.length===30?Math.min(0,...after.map(x=>x.l/r.c-1)):null,
+      broke:after.length===30?after.some(x=>x.l<r.trough):null};
+  }
+  function crossings(rows,asof=rows.length-1){
+    const list=[];
+    for(let i=219;i<=asof;i++){
+      for(const level of [2,4]){
+        if(rows[i].stage>=level&&(rows[i-1].stage??-1)<level)list.push({i,level});
+      }
+    }
+    return list;
+  }
+  // The sample table suppresses closely spaced repeats. The candle chart shows every crossing.
   function episodes(rows,minStage,asof=rows.length-1){
     const list=[];let previous=-1000;
     for(let i=219;i<=asof;i++){
       if(rows[i].stage<minStage||(rows[i-1].stage??-1)>=minStage||i-previous<30)continue;
       previous=i;
-      const r=rows[i],after=rows.slice(i+1,Math.min(i+30,asof)+1);
-      const ret=n=>i+n<=asof?rows[i+n].c/r.c-1:null;
-      const mature=after.length===30;
-      list.push({i,ret7:ret(7),ret30:ret(30),ret90:ret(90),risk:mature?Math.min(0,...after.map(x=>x.l/r.c-1)):null,
-        broke:mature?after.some(x=>x.l<r.trough):null});
+      list.push(outcome(rows,i,asof));
     }
     return list;
   }
@@ -91,5 +109,5 @@
     }
     return list;
   }
-  globalThis.BottomMath={DAY,periods,labels,date,lastClosed,validate,loadRange,study,episodes,hindsight};
+  globalThis.BottomMath={DAY,periods,labels,date,lastClosed,validate,loadRange,study,episodes,hindsight,outcome,crossings};
 })();
