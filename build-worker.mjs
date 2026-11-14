@@ -1,6 +1,6 @@
 import {mkdir,readFile,readdir,writeFile,copyFile} from 'node:fs/promises';
 const assets={};
-const types={html:'text/html',css:'text/css',js:'application/javascript'};
+const types={html:'text/html',css:'text/css',js:'application/javascript',json:'application/json'};
 for(const file of await readdir('dist',{withFileTypes:true})){
   const ext=file.name.split('.').at(-1);
   if(file.isFile()&&Object.hasOwn(types,ext))assets['/'+file.name]=[await readFile('dist/'+file.name,'utf8'),types[ext]];

@@ -14,6 +14,7 @@
   const state={view:'overview',a:'BTC',b:'ETH',period:30,type:'focus',search:'',tag:'',chain:'',minVol:0,
     advanced:false,order:'score',descending:true,page:1,newsText:'',newsDir:'all',newsSource:'all'};
   const screens={
+    bottom:['BTC DAILY STUDY','抄底指标','用 AHR999 观察估值，用四条 EMA 检查跌势是否减弱。可按日期回放当时可见的证据。'],
     overview:['MARKET OVERVIEW','市场总览','关注宏观节点、市场情绪，以及重点资产的盘口与潜在清算区。'],
     radar:['MACRO CALENDAR','宏观雷达','查看未来公布时间、预测市场定价，以及不同结果可能如何影响风险资产。'],
     compare:['RATIO RESEARCH','比率研究','用同一报价币和对齐的日线，比较两项资产的相对表现。'],
@@ -31,6 +32,7 @@
     clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>t.classList.remove('show'),2400);
   }
   function syncStatus() {
+    if(state.view==='bottom'){BottomLab.status();return;}
     const refresh=$('#refresh');refresh.innerHTML=ico('refresh')+(refreshing?'更新中':'刷新行情');refresh.disabled=refreshing;
     $('#status').textContent=`${syncText} · ${date(data.at)} ${clock(data.at)} UTC`;
   }
@@ -125,6 +127,10 @@
       [n.title,n.source,...n.tickers].some(s=>s.toLowerCase().includes(q))));
   }
   function render() {
+    if(state.view==='bottom'){
+      if(!document.getElementById('btc-bottom'))content.innerHTML='<div id="btc-bottom"></div>';
+      BottomLab.mount();syncStatus();return;
+    }
     if(state.view==='overview')content.innerHTML=`<div class="overview-grid">${chart()}${pulse()}</div>${screen()}<section class="panel news-section"><div class="section-title"><div class="head-label">${ico('news')}<h2>消息追踪</h2></div>${btn('news','全部消息 ↗','small-link')}</div>${newsList(stories,3)}</section>`;
     else if(state.view==='compare')content.innerHTML=comparison();
     else if(state.view==='watch')content.innerHTML=screen();
@@ -254,7 +260,7 @@
     }catch{syncText='接口未连通，显示快照';}
     finally{refreshing=false;syncStatus();}
   }
-  $('#refresh').onclick=()=>{Radar.refresh(true);refresh();};
+  $('#refresh').onclick=()=>{if(state.view==='bottom'){BottomLab.refresh(true);return;}Radar.refresh(true);refresh();};
   window.addEventListener('hashchange',()=>nav(location.hash.slice(1)));
   recalc();nav(location.hash.slice(1));
   setTimeout(refresh,500);
