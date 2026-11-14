@@ -3,7 +3,7 @@
   const {periods,labels,date,lastClosed,validate,loadRange,study,episodes,hindsight,outcome,crossings}=BottomMath;
   const price=n=>n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const pct=x=>x==null?'未走满':(x>0?'+':'')+(100*x).toFixed(1)+'%';
-  const colors={21:'#c8d1ff',55:'#e4b67c',100:'#a88dcc',200:'#8799ac'};
+  const colors={21:'#627b9b',55:'#ac792e',100:'#8d648e',200:'#78817c'};
   const state={asof:null,window:120,view:'signals',threshold:4,fail:false,horizon:21,page:0,hidden:new Set(),inspect:null,method:false,evidence:false,ahr:false,replay:false,marker:null,chartEnd:null,kind:0};
   let rows=[],allBars=[],busy=false,lastAttempt=0,message='',snapshotEnd=null;
   const el=()=>document.getElementById('btc-bottom');
@@ -79,8 +79,8 @@
   }
   function plot(signals,selected){
     const end=chartEnd(),start=chartStart(),series=rows.slice(start,end+1);
-    const width=Math.max(220,(el()?.clientWidth||950)-(innerWidth<=600?26:44)),right=width<540?49:66,left=7,W=width-right-left;
-    const top=17,base=239,aTop=278,aBase=337,n=series.length,dx=W/n,body=Math.max(.75,dx*.65);
+    const width=Math.max(220,Math.round(el().querySelector('.bt-graphic').getBoundingClientRect().width)),right=width<540?49:66,left=7,W=width-right-left;
+    const top=17,base=width<500?240:294,aTop=base+39,aBase=base+98,n=series.length,dx=W/n,body=Math.max(.75,dx*.65);
     const vals=series.flatMap(r=>[r.h,r.l,...periods.filter(k=>!state.hidden.has(k)).map(k=>r.ema[k]).filter(Number.isFinite)]);
     const min=Math.min(...vals),max=Math.max(...vals),pad=Math.log(max/min)*.10||.015;
     const low=min*Math.exp(-pad),high=max*Math.exp(pad);
@@ -95,15 +95,15 @@
     let svg='';
     if(selected){
       const xp=x(selected.i-start),to=x(Math.min(end,selected.i+30)-start);
-      svg+=`<rect x="${xp}" y="${top}" width="${to-xp}" height="${base-top}" fill="#a9a8ef" opacity=".075"/><path d="M${xp} ${top}V${base}" stroke="#b9b6e8" stroke-dasharray="2 4" opacity=".6"/>`;
+      svg+=`<rect x="${xp}" y="${top}" width="${to-xp}" height="${base-top}" fill="#7488a2" opacity=".075"/><path d="M${xp} ${top}V${base}" stroke="#728298" stroke-dasharray="2 4" opacity=".6"/>`;
     }
-    for(let i=0;i<5;i++){const val=low*(high/low)**(i/4),v=y(val);svg+=`<path d="M${left} ${v}h${W}" stroke="#34394b" stroke-dasharray="2 5"/><text x="${width-right+6}" y="${v+3}">${Math.round(val).toLocaleString('en-US')}</text>`;}
-    series.forEach((r,i)=>{const xi=x(i),color=r.c>=r.o?'#8fafea':'#de8e83';svg+=`<path d="M${xi} ${y(r.h)}V${y(r.l)}" stroke="${color}"/><rect x="${xi-body/2}" width="${body}" y="${Math.min(y(r.c),y(r.o))}" height="${Math.max(1,Math.abs(y(r.o)-y(r.c)))}" fill="${color}"/>`;});
+    for(let i=0;i<5;i++){const val=low*(high/low)**(i/4),v=y(val);svg+=`<path d="M${left} ${v}h${W}" stroke="#c5c8c7" stroke-dasharray="2 5"/><text x="${width-right+6}" y="${v+3}">${Math.round(val).toLocaleString('en-US')}</text>`;}
+    series.forEach((r,i)=>{const xi=x(i),color=r.c>=r.o?'#486b87':'#b36a59';svg+=`<path d="M${xi} ${y(r.h)}V${y(r.l)}" stroke="${color}"/><rect x="${xi-body/2}" width="${body}" y="${Math.min(y(r.c),y(r.o))}" height="${Math.max(1,Math.abs(y(r.o)-y(r.c)))}" fill="${color}"/>`;});
     for(const k of periods)if(!state.hidden.has(k))svg+=`<path d="${path(r=>r.ema[k],y)}" fill="none" stroke="${colors[k]}" stroke-width="1.3" opacity=".87"/>`;
     for(const s of signals){
       const strict=s.level===4,row=rows[s.i],xi=x(s.i-start),anchor=y(strict?row.h:row.l),my=anchor+(strict?-13:13);
       const shape=strict?'M0 -6L6 0 0 6 -6 0Z':'M0 -5.5L6 4.8H-6Z';
-      svg+=`<g class="bt-marker" data-b-signal="${key(s)}" role="button" tabindex="0" aria-label="${date(row.t)} ${signalName(s.level)}" transform="translate(${xi} ${my})"><title>${date(row.t)} · ${signalName(s.level)}</title><path d="M0 0V${anchor-my}" stroke="${strict?'#f6c880':'#abaafc'}" opacity=".7"/><circle r="9" fill="transparent"/><path class="marker-shape" d="${shape}" fill="${strict?'#f6c880':'#abaafc'}" stroke="${selected&&key(selected)===key(s)?'#ffffff':'#202434'}" stroke-width="1.5"/></g>`;
+      svg+=`<g class="bt-marker" data-b-signal="${key(s)}" role="button" tabindex="0" aria-label="${date(row.t)} ${signalName(s.level)}" transform="translate(${xi} ${my})"><title>${date(row.t)} · ${signalName(s.level)}</title><path d="M0 0V${anchor-my}" stroke="${strict?'#af7324':'#68659e'}" opacity=".7"/><circle r="9" fill="transparent"/><path class="marker-shape" d="${shape}" fill="${strict?'#af7324':'#68659e'}" stroke="${selected&&key(selected)===key(s)?'#ffffff':'#f3f3ee'}" stroke-width="1.5"/></g>`;
     }
     const occupied=[];
     for(const s of [selected,...signals.filter(s=>s!==selected)].filter(Boolean)){
@@ -113,37 +113,55 @@
       if(occupied.some(b=>lx<b.x+b.w+3&&lx+w+3>b.x&&ly<b.y+h+4&&ly+h+4>b.y))continue;
       occupied.push({x:lx,y:ly,w});
       const label=date(row.t).slice(5)+' '+(strict?'严格齐备':'企稳');
-      svg+=`<g class="bt-annotation" data-b-signal="${key(s)}" aria-hidden="true"><rect x="${lx}" y="${ly}" width="${w}" height="${h}" rx="3" fill="#252837" opacity=".94"/><text x="${lx+w/2}" y="${ly+12}" text-anchor="middle" style="fill:${strict?'#f4cf98':'#c7c3fc'}">${label}</text></g>`;
+      svg+=`<g class="bt-annotation" data-b-signal="${key(s)}" aria-hidden="true"><rect x="${lx}" y="${ly}" width="${w}" height="${h}" rx="3" fill="#eceee9" opacity=".94"/><text x="${lx+w/2}" y="${ly+12}" text-anchor="middle" style="fill:${strict?'#775013':'#514d87'}">${label}</text></g>`;
     }
     if(state.ahr){
-      svg+=`<text x="${left+1}" y="268">AHR999</text><rect x="${left}" y="${ay(.45)}" width="${W}" height="${aBase-ay(.45)}" fill="#35354c"/>`;
-      for(const p of [.45,1.2])svg+=`<path d="M${left} ${ay(p)}h${W}" stroke="#777c9c" stroke-dasharray="4 4"/><text x="${width-right+6}" y="${ay(p)+4}">${p.toFixed(2)}</text>`;
-      svg+=`<path d="${path(r=>r.ahr,ay)}" fill="none" stroke="#c6b5e6" stroke-width="1.6"/>`;
+      svg+=`<text x="${left+1}" y="${aTop-10}">AHR999</text><rect x="${left}" y="${ay(.45)}" width="${W}" height="${aBase-ay(.45)}" fill="#dcdce2"/>`;
+      for(const p of [.45,1.2])svg+=`<path d="M${left} ${ay(p)}h${W}" stroke="#85869a" stroke-dasharray="4 4"/><text x="${width-right+6}" y="${ay(p)+4}">${p.toFixed(2)}</text>`;
+      svg+=`<path d="${path(r=>r.ahr,ay)}" fill="none" stroke="#756388" stroke-width="1.6"/>`;
     }
     const axisY=state.ahr?aBase+19:base+20;
     for(let i=0;i<4;i++){const j=Math.round((n-1)*i/3);svg+=`<text x="${x(j)}" y="${axisY}" text-anchor="${i===0?'start':i===3?'end':'middle'}">${date(series[j].t).slice(2)}</text>`;}
     geometry={start,n,left,W,width,x};
-    return `<svg class="bt-plot" viewBox="0 0 ${width} ${axisY+8}" tabindex="0" role="group" aria-label="BTC 美元日线与历史信号，左右键逐日查看，回车选择标记。">${svg}<line id="bt-cross" y1="${top}" y2="${state.ahr?aBase:base}" stroke="#aeb3c6" stroke-dasharray="3 3" pointer-events="none" visibility="hidden"/></svg>`;
+    return `<svg class="bt-plot" viewBox="0 0 ${width} ${axisY+8}" tabindex="0" role="group" aria-label="BTC 美元日线与历史信号，左右键逐日查看，回车选择标记。">${svg}<line id="bt-cross" y1="${top}" y2="${state.ahr?aBase:base}" stroke="#626879" stroke-dasharray="3 3" pointer-events="none" visibility="hidden"/></svg>`;
   }
   function readout(r){
     return `<span><b>${date(r.t)}</b> UTC</span><span>开 ${price(r.o)}</span><span>高 ${price(r.h)}</span><span>低 ${price(r.l)}</span><span>收 ${price(r.c)}</span><span>AHR ${r.ahr?.toFixed(3)??'预热'}</span>`;
   }
-  function reviewCard(selected){
-    if(!selected)return '<div class="bt-result bt-no-result">这个图窗内没有所选信号，可从「定位信号」选择较早的日期。</div>';
-    const r=rows[selected.i],s=outcome(rows,selected.i,idx());
-    const stat=(title,v)=>`<div class="bt-stat"><small>${title}</small><b class="${v>0?'up':v<0?'down':'muted'}">${v===null?'未走满':(v>0?'↑ ':v<0?'↓ ':'')+pct(v)}</b></div>`;
-    return `<div class="bt-result"><div class="bt-event-id"><small>所选信号 · ${date(r.t)}</small><strong><i class="bt-symbol s${selected.level}"></i>${signalName(selected.level)}</strong><small>触发日收盘 $${price(r.c)}</small></div>${stat('7 天后',s.ret7)}${stat('30 天后',s.ret30)}${stat('90 天后',s.ret90)}${stat('30 天内最低表现',s.risk)}</div>`;
+  function signalPath(i){
+    const last=Math.min(i+90,idx());
+    if(last===i)return '<p class="path-empty">触发日之后还没有已收盘日线。</p>';
+    const values=rows.slice(i,last+1).map(r=>(r.c/rows[i].c-1)*100);
+    const lo=Math.min(0,...values),hi=Math.max(0,...values),span=hi-lo||1;
+    const x=n=>4+n/90*206,y=v=>8+(hi-v)/span*55;
+    const line=values.map((v,n)=>(n?'L':'M')+x(n).toFixed(2)+' '+y(v).toFixed(2)).join('');
+    const end=values.length-1;
+    return `<svg class="signal-path" viewBox="0 0 253 86" role="img" aria-label="信号后最多 90 天的逐日收盘涨跌，以触发日收盘为零"><path d="M4 ${y(0)}H210" stroke="#98958e" stroke-dasharray="2 3"/><text x="215" y="${y(0)+3}">0%</text><path d="${line}" stroke="#535e6e" stroke-width="1.7" fill="none"/><circle cx="${x(end)}" cy="${y(values[end])}" r="2.6" fill="#454d58"/><text x="4" y="81">触发日</text><text x="210" y="81" text-anchor="end">第 90 天</text></svg>`;
   }
+  function reviewCard(selected){
+    if(!selected)return '<div class="bt-result bt-no-result">当前图窗没有这类信号，可在上方选择历史日期。</div>';
+    const r=rows[selected.i],s=outcome(rows,selected.i,idx());
+    const stat=(title,v)=>`<div><dt>${title}</dt><dd class="${v>0?'up':v<0?'down':'muted'}">${pct(v)}</dd></div>`;
+    return `<div class="bt-result"><div class="bt-event-id"><time>${date(r.t)}</time><strong><i class="bt-symbol s${selected.level}"></i>${signalName(selected.level)}</strong><small>触发日收盘　$${price(r.c)}</small></div><figure class="return-path"><figcaption>触发后的收盘走势</figcaption>${signalPath(r.i)}</figure><dl class="bt-returns">${stat('7 天后',s.ret7)}${stat('30 天后',s.ret30)}${stat('90 天后',s.ret90)}${stat('30 天内盘中最深跌幅',s.risk)}</dl></div>`;
+  }
+  let activePlot=null;
   function chart(){
     const all=visibleSignals(),inView=all.filter(s=>s.i>=chartStart()&&s.i<=chartEnd());
     const selected=inView.find(s=>key(s)===state.marker)??inView.at(-1),end=rows[chartEnd()];
+    activePlot={inView,selected};
     const choices=all.slice().reverse().map(s=>`<option value="${key(s)}" ${selected&&key(s)===key(selected)?'selected':''}>${date(rows[s.i].t)} · ${signalName(s.level)}</option>`).join('');
     const signalFilter=n=>`<button data-b-kind="${n}" class="bt-kind ${state.kind===n?'active':''}" aria-pressed="${state.kind===n}">${n?'<i class="bt-symbol s'+n+'"></i>':''}${n?signalName(n):'全部信号'}</button>`;
-    return `<section class="panel bt-chart"><div class="bt-terminal"><div class="bt-chart-head"><div class="bt-pair"><span class="bt-coin" aria-hidden="true">₿</span><div><h2>BTC <em>/</em> USD</h2><small>Coinbase 现货 · 日线</small></div></div><div class="bt-price"><strong>$${price(end.c)}</strong><small>${date(end.t)} 收盘</small></div><div class="bt-ranges" aria-label="日线图范围">${[60,120,250].map(n=>btn('range'+n,n+' 日',state.window===n)).join('')}</div></div>
+    return `<section class="panel bt-chart"><div class="bt-terminal"><div class="bt-chart-head"><div class="bt-pair"><div><h2>BTC <em>/</em> USD</h2><small>Coinbase 现货 · 日线</small></div></div><div class="bt-price"><strong>$${price(end.c)}</strong><small>${date(end.t)} 收盘</small></div><div class="bt-ranges" aria-label="日线图范围">${[60,120,250].map(n=>btn('range'+n,n+' 日',state.window===n)).join('')}</div></div>
       <div class="bt-legend">${periods.map(k=>`<button data-b-ema="${k}" class="${state.hidden.has(k)?'off':''}" aria-pressed="${!state.hidden.has(k)}" title="EMA${k} · $${price(end.ema[k])}"><i style="background:${colors[k]}"></i>EMA ${k}</button>`).join('')}<button data-b-action="ahr" aria-pressed="${state.ahr}" class="bt-ahr ${state.ahr?'':'off'}">AHR999 · ${end.ahr?.toFixed(3)??'—'} ${state.ahr?'−':'+'}</button></div>
-      <div class="bt-graphic">${plot(inView,selected)}</div><div class="bt-readout" id="bt-readout">${readout(end)}</div></div>
-      <div class="bt-inspector"><div class="bt-signal-tools"><div class="bt-kinds">${[0,2,4].map(signalFilter).join('')}</div><label class="bt-jump">定位信号 <select aria-label="定位历史信号" data-b-filter="marker"><option value="" ${selected?'':'selected'}>选择日期</option>${choices}</select></label></div>
-      ${reviewCard(selected)}<div class="bt-chart-foot"><span>点击 K 线标记查看后续涨跌，阴影为触发后 30 天在图中可见的部分。</span>${state.chartEnd!=null?btn('resetChart','回到截止日图窗'):''}</div></div></section>`;
+      <div class="bt-graphic"></div><div class="bt-readout" id="bt-readout">${readout(end)}</div><div class="bt-signal-tools"><div class="bt-kinds">${[0,2,4].map(signalFilter).join('')}</div>${state.chartEnd!=null?btn('resetChart','回到截止日'):''}</div></div>
+      <aside class="bt-inspector"><h2>信号复盘</h2><label class="bt-jump">定位历史信号 <select aria-label="定位历史信号" data-b-filter="marker"><option value="" ${selected?'':'selected'}>选择日期</option>${choices}</select></label>
+      ${reviewCard(selected)}</aside></section>`;
+  }
+  function compareSamples(samples,asof){
+    const signal=BottomMath.summarizeReturns(samples.map(s=>s.ret30));
+    const base=BottomMath.benchmark30(rows,asof);
+    const line=(name,stats)=>`<tr><th scope="row">${name}</th><td>${stats.count.toLocaleString()}</td><td>${stats.count?pct(stats.median):'—'}</td><td>${stats.count?stats.losses+' / '+stats.count.toLocaleString():'—'}</td></tr>`;
+    return `<details class="bt-benchmark" data-fold="benchmark" ${state.benchmark?'open':''}><summary>对照 BTC 平常的 30 天表现</summary><div class="bt-table"><table><thead><tr><th>起算日</th><th>完整窗口</th><th>30 天涨跌中位数</th><th>收跌 / 总数</th></tr></thead><tbody>${line(labels[state.threshold]+'触发日',signal)}${line('全部可观察日',base)}</tbody></table></div><p>同一历史区间，同一收盘价口径。信号按 30 天去重，对照采用预热后每个走满 30 天的交易日，窗口会重叠。两组计数描述历史表现；相邻窗口可能覆盖同一段涨跌。</p></details>`;
   }
   function history(){
     const asof=idx(),r=rows[asof],isSignal=state.view==='signals';
@@ -159,7 +177,7 @@
     const head=isSignal?['触发日','当日 AHR','7 日变化','30 日变化','90 日变化','30 日最低相对跌幅','回放']:['事后低点日','低点 / USD','低点日可见状态','随后涨幅','最早可知日期','回放'];
     const changes=x=>`<td class="${x<0?'down':x>0?'up':''}">${pct(x)}</td>`;
     const body=list.slice(state.page*6,state.page*6+6).map(rec=>{const rr=rows[rec.i];const link=isSignal&&state.threshold!==3?`data-b-locate="${rec.i}-${state.threshold}"`:`data-b-date="${date(rr.t)}"`;return `<tr><td>${date(rr.t)}</td>${isSignal?`<td>${rr.ahr.toFixed(3)}</td>${changes(rec.ret7)}${changes(rec.ret30)}${changes(rec.ret90)}${changes(rec.risk)}`:`<td>${price(rr.l)}</td><td>${labels[rr.stage]}</td>${changes(rec.gain)}<td>${date(rec.known)}</td>`}<td><button class="small-link" ${link}>${isSignal&&state.threshold!==3?'图上看':'看当天'} ↗</button></td></tr>`;}).join('');
-    return `<section class="panel bt-card bt-history"><div class="bt-head"><h2>历史复盘</h2><div class="tabs">${btn('signals','当时的信号',isSignal)}${btn('lows','事后底部',!isSignal)}</div></div><div class="bt-controls">${control}</div><p class="bt-summary">${info}</p><div class="bt-table" tabindex="0" aria-label="可横向滚动的历史样本"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${list.length?'':'<p class="note">截至所选日期没有匹配样本。</p>'}<div class="bt-foot"><span>只统计到 ${date(r.t)}。${isSignal?'每档首次进入后 30 日内去重。收益以触发日收盘为基准，未计交易成本。':''}</span><div><button data-b-action="prevPage" ${state.page===0?'disabled':''}>上一页</button> ${state.page+1} / ${Math.max(1,Math.ceil(list.length/6))} <button data-b-action="nextPage" ${(state.page+1)*6>=list.length?'disabled':''}>下一页</button></div></div></section>`;
+    return `<section class="panel bt-card bt-history"><div class="bt-head"><h2>历史复盘</h2><div class="tabs">${btn('signals','当时的信号',isSignal)}${btn('lows','事后底部',!isSignal)}</div></div><div class="bt-controls">${control}</div><p class="bt-summary">${info}</p>${isSignal?compareSamples(signals,asof):''}<div class="bt-table" tabindex="0" aria-label="可横向滚动的历史样本"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${list.length?'':'<p class="note">截至所选日期没有匹配样本。</p>'}<div class="bt-foot"><span>只统计到 ${date(r.t)}。${isSignal?'每档首次进入后 30 日内去重。收益以触发日收盘为基准，未计交易成本。':''}</span><div><button data-b-action="prevPage" ${state.page===0?'disabled':''}>上一页</button> ${state.page+1} / ${Math.max(1,Math.ceil(list.length/6))} <button data-b-action="nextPage" ${(state.page+1)*6>=list.length?'disabled':''}>下一页</button></div></div></section>`;
   }
   function valuationCard(r){
     const band=r.ahr<.45?'历史低估值区':r.ahr<1.2?'历史中间区间':'历史较高区间';
@@ -179,6 +197,7 @@
     for(const details of root.querySelectorAll('[data-fold]'))details.ontoggle=()=>{state[details.dataset.fold]=details.open;};
     root.querySelector('.bt-method').ontoggle=e=>{state.method=e.target.open;};
     state.inspect=null;
+    root.querySelector('.bt-graphic').innerHTML=plot(activePlot.inView,activePlot.selected);
     wirePlot();
     if(stale||message)document.getElementById('status').textContent+=' · '+(message||'缓存');
   }

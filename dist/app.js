@@ -14,13 +14,17 @@
   const state={view:'overview',a:'BTC',b:'ETH',period:30,type:'focus',search:'',tag:'',chain:'',minVol:0,
     advanced:false,order:'score',descending:true,page:1,newsText:'',newsDir:'all',newsSource:'all'};
   const screens={
-    bottom:['BITCOIN / DAILY STUDY','抄底指标',''],
-    overview:['MARKET OVERVIEW','市场总览','关注宏观节点、市场情绪，以及重点资产的盘口与潜在清算区。'],
-    radar:['MACRO CALENDAR','宏观雷达','查看未来公布时间、预测市场定价，以及不同结果可能如何影响风险资产。'],
-    compare:['RATIO RESEARCH','比率研究','用同一报价币和对齐的日线，比较两项资产的相对表现。'],
-    news:['NEWS MONITOR','消息追踪','追溯消息来源，同时查看可能的影响与反向证据。'],
-    watch:['WATCHLIST','我的自选','持续跟踪你标星的研究标的，自选保存在当前浏览器。']
+    bottom:['抄底指标',''],
+    overview:['市场总览','Bitget 现货研究池'],
+    radar:['宏观雷达','公布时间采用纽约时间，预测概率取自对应市场。'],
+    compare:['比率研究','按共同交易日收盘价对齐'],
+    news:['消息追踪',''],
+    watch:['我的自选','标星的资产保存在当前浏览器。']
   };
+  const navigationIcons={overview:'grid',bottom:'chart',radar:'pulse',compare:'exchange',news:'news',watch:'star'};
+  for(const item of document.querySelectorAll('nav [data-view]')){
+    item.insertAdjacentHTML('afterbegin',ico(navigationIcons[item.dataset.view]));
+  }
   function recalc() {
     stories=[...new Map([...data.news,...RESEARCH].map(n=>[n.url,n])).values()].filter(n=>Date.parse(n.date)<=data.at).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
     rows=rank(data,stories); assets=Object.fromEntries(rows.map(r=>[r.t,r]));
@@ -41,8 +45,8 @@
     if(state.view!==view){state.page=1;if(view==='watch')state.type='all';}
     state.view=view;document.body.dataset.view=view;
     document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-    const [label,title,subtitle]=screens[view];
-    $('#section-label').textContent=label;$('#page-title').textContent=title;$('#subtitle').textContent=subtitle;
+    const [title,subtitle]=screens[view];
+    $('#page-title').textContent=title;$('#subtitle').textContent=subtitle;
     document.title=`${title} · 相衡`;render();
   }
   function go(view) {

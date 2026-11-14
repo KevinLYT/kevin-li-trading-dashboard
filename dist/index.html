@@ -7,14 +7,15 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="radar.css">
 <link rel="stylesheet" href="bottom.css">
+<link rel="stylesheet" href="desk.css">
 <script defer src="snapshot.js"></script><script defer src="research.js"></script><script defer src="market.js"></script><script defer src="display.js"></script>
 <script defer src="calendar.js"></script><script defer src="radar-data.js"></script><script defer src="radar-snapshot.js"></script><script defer src="radar.js"></script><script defer src="bottom-math.js"></script><script defer src="bottom.js"></script><script defer src="app.js"></script>
 </head><body>
-<header><div class="bar"><a class="brand" href="#overview" aria-label="相衡市场总览"><span class="brandmark"><i></i><i></i></span><strong>相衡</strong><span class="latin-brand">MARKET LENS</span></a>
+<header><div class="bar"><a class="brand" href="#overview" aria-label="相衡市场总览"><span class="brandmark" aria-hidden="true"><i></i><i></i></span><strong>相衡</strong></a>
 <nav aria-label="主要导航"><button data-view="overview">市场总览</button><button data-view="bottom">抄底指标</button><button data-view="radar">宏观雷达</button><button data-view="compare">比率研究</button><button data-view="news">消息追踪</button><button data-view="watch">我的自选</button></nav>
-<div class="source-pill"><i></i>Bitget 现货</div></div></header>
+</div></header>
 <main>
-<div class="page-head"><div><div class="eyebrow" id="section-label"></div><h1 id="page-title"></h1><p id="subtitle"></p></div><div class="sync"><button class="btn" id="refresh"></button><small id="status" role="status"></small></div></div>
+<div class="page-head"><div><h1 id="page-title"></h1><p id="subtitle"></p></div><div class="sync"><small id="status" role="status"></small><button class="btn" id="refresh"></button></div></div>
 <div id="content"></div>
 <footer><span><b>相衡</b> &nbsp; MARKET LENS</span><button data-action="method">数据口径与评分方法 ↗</button></footer>
 </main>

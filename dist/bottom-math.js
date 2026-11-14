@@ -109,5 +109,16 @@
     }
     return list;
   }
-  globalThis.BottomMath={DAY,periods,labels,date,lastClosed,validate,loadRange,study,episodes,hindsight,outcome,crossings};
+  function summarizeReturns(values){
+    const sorted=values.filter(Number.isFinite).sort((a,b)=>a-b),count=sorted.length;
+    const middle=Math.floor(count/2);
+    return {count,median:count?(sorted[middle]+sorted[Math.floor((count-1)/2)])/2:null,
+      losses:sorted.filter(x=>x<0).length};
+  }
+  function benchmark30(rows,asof){
+    const returns=[];
+    for(let i=219;i+30<=asof;i++)returns.push(rows[i+30].c/rows[i].c-1);
+    return summarizeReturns(returns);
+  }
+  globalThis.BottomMath={DAY,periods,labels,date,lastClosed,validate,loadRange,study,episodes,hindsight,outcome,crossings,summarizeReturns,benchmark30};
 })();
