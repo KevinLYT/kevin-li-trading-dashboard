@@ -66,7 +66,11 @@
   }
   async function announcements() {
     const types = ['coin_listings','maintenance_system_updates','symbol_delisting','latest_news'];
-    const results = await Promise.all(types.map(annType=>api('public/annoucements',{language:'zh_CN',annType,limit:10})));
+    const [results, englishResults] = await Promise.all([
+      Promise.all(types.map(annType=>api('public/annoucements',{language:'zh_CN',annType,limit:10}))),
+      Promise.all(types.map(annType=>api('public/annoucements',{language:'en_US',annType,limit:10}).catch(()=>({data:[]}))))
+    ]);
+    const english = new Map(englishResults.flatMap(r=>r.data).map(n=>[String(n.annId),n]));
     const items = new Map();
     for (const res of results) for (const n of res.data) {
       if (!/^https:\/\/www\.bitget\.com\//.test(n.annUrl) || !positive(n.cTime)) continue;
@@ -89,7 +93,9 @@
       } else if (!derivative && n.annSubType==='spot' && n.annType==='coin_listings') {
         direction=1; impact='新增现货渠道有助于扩大交易可及性。'; caveat='上市初期的价差和波动可能较大。';
       }
-      items.set(n.annId,{title, url:n.annUrl, date:new Date(+n.cTime).toISOString(), tickers:related,
+      const translation=english.get(String(n.annId));
+      const validEnglish=translation && /^https:\/\/www\.bitget\.com\//.test(translation.annUrl);
+      items.set(n.annId,{title, url:n.annUrl, titleEn:validEnglish?translation.annTitle:null, urlEn:validEnglish?translation.annUrl:null, date:new Date(+n.cTime).toISOString(), tickers:related,
         source:'Bitget 公告', direction, impact,caveat});
     }
     return [...items.values()];

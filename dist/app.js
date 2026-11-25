@@ -32,13 +32,13 @@
     if(!assets[state.b] || state.b===state.a)state.b=rows.find(r=>r.t!==state.a)?.t;
   }
   function notify(message){
-    const t=$('#toast');t.textContent=message;t.classList.add('show');
+    const t=$('#toast');t.textContent=I18n.t(message);t.classList.add('show');
     clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>t.classList.remove('show'),2400);
   }
   function syncStatus() {
     if(state.view==='bottom'){BottomLab.status();return;}
-    const refresh=$('#refresh');refresh.innerHTML=ico('refresh')+(refreshing?'更新中':'刷新行情');refresh.disabled=refreshing;
-    $('#status').textContent=`${syncText} · ${date(data.at)} ${clock(data.at)} UTC`;
+    const refresh=$('#refresh');refresh.innerHTML=ico('refresh')+(refreshing?'更新中':'刷新行情');refresh.disabled=refreshing;I18n.localize(refresh);
+    $('#status').textContent=I18n.t(`${syncText} · ${date(data.at)} ${clock(data.at)} UTC`);
   }
   function nav(view) {
     if(!screens[view])view='overview';
@@ -46,8 +46,8 @@
     state.view=view;document.body.dataset.view=view;
     document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     const [title,subtitle]=screens[view];
-    $('#page-title').textContent=title;$('#subtitle').textContent=subtitle;
-    document.title=`${title} · 相衡`;render();
+    $('#page-title').textContent=I18n.t(title);$('#subtitle').textContent=I18n.t(subtitle);
+    document.title=I18n.t(`${title} · 相衡`);render();
   }
   function go(view) {
     if(location.hash==='#'+view) nav(view); else location.hash=view;
@@ -89,7 +89,7 @@
     const q=state.search.trim().toLowerCase();
     return rows.filter(r=>(state.view!=='watch'||watch.has(r.t)) && (state.type==='all'||(state.type==='focus'?Radar.tickers.includes(r.t):(state.type==='stock')===r.stock)) &&
       (!state.tag||sector[r.t]===state.tag)&&(!state.chain||chains[r.t]===state.chain)&&(!state.minVol||r.volume>=state.minVol) &&
-      (!q||[r.base,r.symbol,r.name,sector[r.t],chains[r.t]].some(s=>s?.toLowerCase().includes(q))))
+      (!q||[r.base,r.symbol,r.name,sector[r.t],chains[r.t]].some(s=>s?.toLowerCase().includes(q)||I18n.t(s).toLowerCase().includes(q))))
       .sort((a,b)=>{const x=a[state.order],y=b[state.order];if(x===null)return y===null?a.t.localeCompare(b.t):1;if(y===null)return -1;return (state.descending?y-x:x-y)||a.t.localeCompare(b.t);});
   }
   function table() {
@@ -128,7 +128,7 @@
     const q=state.newsText.trim().toLowerCase();
     return newsList(stories.filter(n=>(state.newsDir==='all'||String(n.direction)===state.newsDir) &&
       (state.newsSource==='all'||(state.newsSource==='exchange')===(n.source==='Bitget 公告'))&&
-      [n.title,n.source,...n.tickers].some(s=>s.toLowerCase().includes(q))));
+      [n.title,n.titleEn||'',n.source,...n.tickers].some(s=>s.toLowerCase().includes(q)||I18n.t(s).toLowerCase().includes(q))));
   }
   function render() {
     if(state.view==='bottom'){
@@ -141,7 +141,7 @@
     else if(state.view==='radar')content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div>';
     else content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div><h2 class="news-separator">标的消息与公告</h2>'+newsPage();
     if(state.view==='overview')content.insertAdjacentHTML('afterbegin','<div id="market-signals"></div><div id="market-flow"></div>');
-    Radar.render();Radar.refresh();syncStatus();bindChart();
+    I18n.localize(content);Radar.render();Radar.refresh();syncStatus();bindChart();
   }
   function bindChart() {
     const area=$('.chart-area'),tip=area?.querySelector('.chart-tip'),cross=area?.querySelector('#cross');
@@ -158,7 +158,7 @@
     area.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();index=Math.max(0,Math.min(chartPoints.length-1,index+(e.key==='ArrowRight'?1:-1)));show(chartPoints[index]);};
   }
   function openDialog(title,html) {
-    $('#dialog-title').textContent=title;$('#dialog-body').innerHTML=html;
+    $('#dialog-title').textContent=I18n.t(title);I18n.setHTML($('#dialog-body'),html);
     if(!modal.open)modal.showModal();
   }
   function detail(t){
@@ -168,7 +168,7 @@
     const pos=[],neg=[];
     if(Number.isFinite(r.relative))(r.relative>=0?pos:neg).push(`30 日收益比${r.stock?'美股代币':'加密资产'}研究池中位数${r.relative>=0?'高':'低'} ${fmt(Math.abs(r.relative)*100)} 个百分点。`);
     if(Number.isFinite(r.week))(r.week>=0?pos:neg).push(`最近 7 日价格${r.week>=0?'上涨':'下跌'} ${fmt(Math.abs(r.week)*100)}%。`);
-    for(const n of r.recent.slice(0,2))(n.direction>0?pos:neg).push(n.title+'。');
+    for(const n of r.recent.slice(0,2))(n.direction>0?pos:neg).push((I18n.english?(n.titleEn||n.title):n.title)+'。');
     if(r.spread!==null&&r.spread>.002)neg.push(`当前盘口价差为 ${fmt(r.spread*100,3)}%，进出成本较高。`);
     if(r.drawdown!==null&&r.drawdown>.15)neg.push(`近 30 日日线峰谷回撤达到 ${fmt(r.drawdown*100)}%。`);
     openDialog('标的研究',`<div class="detail-head"><div class="asset">${coin(t)}<span><strong>${esc(r.base)}</strong><small>${esc(r.name)} · ${r.stock?'美股代币':'加密现货'}</small></span></div><div class="detail-price">${price(r.price)} <small class="muted" style="font-size:10px">USDT</small></div></div><p class="note">${esc(sector[t])}${chains[t]?' · '+esc(chains[t])+' 生态':''} · 行情时间 ${date(r.time)} ${clock(r.time)} UTC</p>
@@ -212,7 +212,7 @@
     if(action==='compare'||action==='news'){go(action);return;}
     if(action==='method'){method();return;}
     if(action==='pair'){activeDetail=null;openDialog('选择对比资产',pairForm(true)+'<p class="note">比率 = 分子资产价格 ÷ 分母资产价格。</p><div class="form-error" id="pair-error"></div>');return;}
-    if(action==='apply-pair'){const a=$('#m-a').value,b=$('#m-b').value;if(a===b){$('#pair-error').textContent='请选择两项不同资产。';return;}state.a=a;state.b=b;modal.close();render();return;}
+    if(action==='apply-pair'){const a=$('#m-a').value,b=$('#m-b').value;if(a===b){$('#pair-error').textContent=I18n.t('请选择两项不同资产。');return;}state.a=a;state.b=b;modal.close();render();return;}
     if(action==='swap'){
       if(modal.open){const a=$('#m-a'),b=$('#m-b'),t=a.value;a.value=b.value;b.value=t;}
       else {[state.a,state.b]=[state.b,state.a];render();}return;
@@ -225,12 +225,12 @@
   document.addEventListener('change',e=>{
     const el=e.target,d=el.dataset;
     if(d.filter){state[d.filter]=d.filter==='minVol'?+el.value:el.value;state.page=1;render();}
-    if(d.news){state[d.news]=el.value;$('#news-list').innerHTML=filteredNews();}
+    if(d.news){state[d.news]=el.value;I18n.setHTML($('#news-list'),filteredNews());}
     if(d.pair&&!modal.open){const other=d.pair==='a'?'b':'a';if(state[other]===el.value)state[other]=state[d.pair];state[d.pair]=el.value;render();}
   });
   document.addEventListener('input',e=>{
-    if(e.target.id==='asset-search'){state.search=e.target.value;state.page=1;$('#asset-table').innerHTML=table();}
-    if(e.target.id==='news-search'){state.newsText=e.target.value;$('#news-list').innerHTML=filteredNews();}
+    if(e.target.id==='asset-search'){state.search=e.target.value;state.page=1;I18n.setHTML($('#asset-table'),table());}
+    if(e.target.id==='news-search'){state.newsText=e.target.value;I18n.setHTML($('#news-list'),filteredNews());}
   });
   $('#close-modal').onclick=()=>modal.close();
   modal.addEventListener('close',()=>{activeDetail=null;});

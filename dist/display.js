@@ -10,7 +10,7 @@
   const pct=n=>Number.isFinite(n)?(n>0?'+':'')+(n*100).toFixed(2)+'%':'—';
   const sign=n=>n>0?'up':n<0?'down':'neutral';
   const delta=n=>`<span class="${sign(n)}">${pct(n)}</span>`;
-  const volume=n=>!Number.isFinite(n)?'—':n>=1e8?fmt(n/1e8,2)+' 亿':n>=1e4?fmt(n/1e4,1)+' 万':fmt(n,0);
+  const volume=n=>!Number.isFinite(n)?'—':I18n.english?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(n):n>=1e8?fmt(n/1e8,2)+' 亿':n>=1e4?fmt(n/1e4,1)+' 万':fmt(n,0);
   const date=n=>Number.isFinite(+n)?new Date(+n).toISOString().slice(0,10):'—';
   const clock=n=>new Date(n).toISOString().slice(11,16);
   const short=n=>date(n).slice(5).replace('-','/');
@@ -54,7 +54,9 @@
   }
   function newsCard(n,at) {
     const old=at-Date.parse(n.date)>=14*DAY;
-    return `<article class="news-card"><div class="news-meta"><span class="sentiment ${n.direction<0?'neg':n.direction===0?'mix':''}">${n.direction>0?'偏利好':n.direction<0?'偏利空':'双向观察'}</span><span>${esc(n.tickers.map(t=>t.startsWith('R')&&['科技','数字资产','汽车','半导体'].includes(sector[t])?'r'+t.slice(1):t).join(' / '))}</span><time>${esc(n.date.slice(0,10))}</time>${old?'<span>档案</span>':''}</div><h3>${esc(n.title)}</h3><p>${esc(n.impact)}</p><p><b>反向观察</b>　${esc(n.caveat)}</p><a target="_blank" rel="noopener noreferrer" href="${esc(n.url)}">${esc(n.source)} ↗</a></article>`;
+    const title=I18n.english?(n.titleEn||I18n.t(n.title)):n.title;
+    const url=I18n.english?(n.urlEn||n.url):n.url;
+    return `<article class="news-card"><div class="news-meta"><span class="sentiment ${n.direction<0?'neg':n.direction===0?'mix':''}">${n.direction>0?'偏利好':n.direction<0?'偏利空':'双向观察'}</span><span>${esc(n.tickers.map(t=>t.startsWith('R')&&['科技','数字资产','汽车','半导体'].includes(sector[t])?'r'+t.slice(1):t).join(' / '))}</span><time>${esc(n.date.slice(0,10))}</time>${old?'<span>档案</span>':''}</div><h3>${esc(title)}</h3><p>${esc(n.impact)}</p><p><b>反向观察</b>　${esc(n.caveat)}</p><a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(n.source)} ↗</a></article>`;
   }
   globalThis.UI={ico,esc,fmt,price,ratio,pct,sign,delta,volume,date,clock,short,coin,spark,plot,newsCard};
 })();

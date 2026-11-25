@@ -108,11 +108,11 @@
     const occupied=[];
     for(const s of [selected,...signals.filter(s=>s!==selected)].filter(Boolean)){
       const strict=s.level===4,row=rows[s.i],xi=x(s.i-start),anchor=y(strict?row.h:row.l);
-      const w=strict?83:79,h=16,lx=Math.max(left,Math.min(xi-w/2,width-right-w));
+      const w=I18n.english?105:strict?83:79,h=16,lx=Math.max(left,Math.min(xi-w/2,width-right-w));
       const ly=strict?Math.max(0,anchor-38):Math.min(base-1,anchor+20);
       if(occupied.some(b=>lx<b.x+b.w+3&&lx+w+3>b.x&&ly<b.y+h+4&&ly+h+4>b.y))continue;
       occupied.push({x:lx,y:ly,w});
-      const label=date(row.t).slice(5)+' '+(strict?'严格齐备':'企稳');
+      const label=date(row.t).slice(5)+' '+I18n.t(strict?'严格齐备':'企稳');
       svg+=`<g class="bt-annotation" data-b-signal="${key(s)}" aria-hidden="true"><rect x="${lx}" y="${ly}" width="${w}" height="${h}" rx="3" fill="#eceee9" opacity=".94"/><text x="${lx+w/2}" y="${ly+12}" text-anchor="middle" style="fill:${strict?'#775013':'#514d87'}">${label}</text></g>`;
     }
     if(state.ahr){
@@ -189,7 +189,7 @@
   function render(){
     const root=el();if(!root)return;
     status();
-    if(!rows.length){root.innerHTML=`<section class="panel bt-card">${message||'正在导入 BTC/USD 历史日线…'} ${message?btn('sync','重试'):''}</section>`;return;}
+    if(!rows.length){root.innerHTML=`<section class="panel bt-card">${message||'正在导入 BTC/USD 历史日线…'} ${message?btn('sync','重试'):''}</section>`;I18n.localize(root);return;}
     const r=rows[idx()],last=rows.at(-1),stale=last.t<lastClosed();
     root.innerHTML=`${verdict(r)}${chart(r)}
       <details class="panel bt-fold" data-fold="replay" ${state.replay?'open':''}><summary>按日期回放 <small>${date(r.t)} UTC</small></summary><div class="bt-toolbar"><label>回放截止日 <input type="date" aria-label="回放截止日期" data-b-filter="day" min="${date(rows[219].t)}" max="${date(last.t)}" value="${date(r.t)}"></label><button data-b-action="back" ${idx()<=219?'disabled':''}>前一天</button><button data-b-action="next" ${idx()>=rows.length-1?'disabled':''}>后一天</button><button data-b-action="latest" ${state.asof==null?'disabled':''}>返回最新</button><small>所有信号与后续收益只计算到所选日。</small></div></details>
@@ -198,18 +198,19 @@
     root.querySelector('.bt-method').ontoggle=e=>{state.method=e.target.open;};
     state.inspect=null;
     root.querySelector('.bt-graphic').innerHTML=plot(activePlot.inView,activePlot.selected);
+    I18n.localize(root);
     wirePlot();
-    if(stale||message)document.getElementById('status').textContent+=' · '+(message||'缓存');
+    if(stale||message)document.getElementById('status').textContent+=' · '+(I18n.t(message||'缓存'));
   }
   function wirePlot(){
     const svg=el().querySelector('.bt-plot'),geo=geometry;
     function inspect(i){
       const j=Math.max(0,Math.min(geo.n-1,i));state.inspect=j;
       const cross=svg.querySelector('#bt-cross');cross.setAttribute('x1',geo.x(j));cross.setAttribute('x2',geo.x(j));cross.setAttribute('visibility','visible');
-      document.getElementById('bt-readout').innerHTML=readout(rows[geo.start+j]);
+      I18n.setHTML(document.getElementById('bt-readout'),readout(rows[geo.start+j]));
     }
     svg.onpointermove=e=>{const rect=svg.getBoundingClientRect();inspect(Math.floor((((e.clientX-rect.left)*geo.width/rect.width)-geo.left)/geo.W*geo.n));};
-    svg.onpointerleave=()=>{if(document.activeElement!==svg){svg.querySelector('#bt-cross').setAttribute('visibility','hidden');document.getElementById('bt-readout').innerHTML=readout(rows[chartEnd()]);}};
+    svg.onpointerleave=()=>{if(document.activeElement!==svg){svg.querySelector('#bt-cross').setAttribute('visibility','hidden');I18n.setHTML(document.getElementById('bt-readout'),readout(rows[chartEnd()]));}};
     svg.onkeydown=e=>{
       const marker=e.target.closest('[data-b-signal]');
       if(marker&&['Enter',' '].includes(e.key)){e.preventDefault();pick(marker.dataset.bSignal,false,true);return;}
@@ -255,8 +256,8 @@
   });
   function status(){
     const button=document.getElementById('refresh'),caption=document.getElementById('status');
-    button.textContent=busy?'正在同步日线':'刷新日线';button.disabled=busy;
-    caption.textContent=rows.length?'BTC/USD · '+date(rows.at(-1).t)+' UTC 收盘':'Coinbase · BTC/USD 日线';
+    button.textContent=I18n.t(busy?'正在同步日线':'刷新日线');button.disabled=busy;
+    caption.textContent=I18n.t(rows.length?'BTC/USD · '+date(rows.at(-1).t)+' UTC 收盘':'Coinbase · BTC/USD 日线');
   }
   const mount=()=>{const root=el();if(!root.dataset.mounted){root.dataset.mounted='1';render();}refresh();};
   let resizeTimer=0;

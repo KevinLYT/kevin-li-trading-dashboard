@@ -14,7 +14,7 @@
   let events=C.merge(data.feeds);
   const lastTry=new Map(),busy=new Set(),errors=new Set();
   const persist=()=>store('ml-radar-v4',{...data,saved:Date.now()});
-  const et=(t,opt={})=>new Intl.DateTimeFormat('zh-CN',{timeZone:'America/New_York',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...opt}).format(t);
+  const et=(t,opt={})=>new Intl.DateTimeFormat(I18n.locale,{timeZone:'America/New_York',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...opt}).format(t);
   const time=t=>new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(t);
   const stamp=t=>Number.isFinite(t)?et(t,{year:'numeric'})+' ET':'时间待核';
   const pval=v=>v==null?'—':fmt(v*100,2)+'%';
@@ -69,7 +69,7 @@
       const top=lead(m),rows=m.rows,wide=rows.some(x=>x.bid!==null&&x.ask!==null&&x.ask-x.bid>=.1);
       const latest=Math.max(...rows.map(r=>r.updated||0));
       body=`<div class="odds-heading"><div><h3>${esc(m.title)}</h3><small>${esc(R.specs[kind].measure)}</small></div><b>${money(m.volume)}<small>合约累计成交额</small></b></div>
-        <div class="odd-col-head"><span>结算分档</span><span>Yes 隐含概率</span><span>买价 / 卖价</span></div><div class="odd-list">${rows.map(r=>`<div class="odd-row ${r===top?'top':''}"><span>${esc(r.label)}</span><div class="odd-bar"><i style="width:${r.p*100}%"></i><b>${pval(r.p)}</b></div><span>${pval(r.bid)} / ${pval(r.ask)}</span></div>`).join('')}</div>
+        <div class="odd-col-head"><span>结算分档</span><span>Yes 隐含概率</span><span>买价 / 卖价</span></div><div class="odd-list">${rows.map(r=>`<div class="odd-row ${r===top?'top':''}"><span>${esc(I18n.english?r.raw:r.label)}</span><div class="odd-bar"><i style="width:${r.p*100}%"></i><b>${pval(r.p)}</b></div><span>${pval(r.bid)} / ${pval(r.ask)}</span></div>`).join('')}</div>
         <p class="odds-note">${wide?'至少一档买卖价差超过或等于 10 个百分点，概率读数对成交较敏感。 ':''}各档取独立 Yes 报价，合计 ${pval(rows.reduce((a,r)=>a+r.p,0))}；${m.complete?'保留原始报价。':'当前仅展示可交易且有报价的分档。'}</p>
         <div class="radar-footer"><small>获取 ${stamp(m.at)}${latest?' · 最新合约更新 '+stamp(latest):''}<br>合约截止 ${stamp(m.end)}。经济数据公布时间见日历。</small>${source('https://polymarket.com/event/'+m.slug,'合约与结算规则')}</div>`;
     }
@@ -105,7 +105,7 @@
     return `<section class="flow-section"><div class="flow-control"><div class="section-title"><h2>盘口与清算热图</h2></div><div class="flow-filters"><div class="tabs">${Object.entries(venues).map(([k,v])=>`<button class="tab-btn ${k===state.v?'on':''}" data-r-venue="${k}">${v}</button>`).join('')}</div><select aria-label="盘口与清算标的" data-r-ticker>${tickers.map(t=>`<option ${t===state.t?'selected':''}>${t}</option>`).join('')}</select></div></div>
       <div class="flow-grid"><section class="panel flow-card"><div class="panel-head"><h3>现货挂单深度</h3><span class="micro">${venues[state.v]} · ${state.t}</span></div>${bookPanel(mk.book)}</section><section class="panel flow-card"><div class="panel-head"><h3>潜在清算区热图</h3><span class="micro">24H · 模型</span></div>${heatPanel(mk.model)}</section></div></section>`;
   }
-  function replace(id,fn){const el=document.getElementById(id);if(el)el.innerHTML=fn();}
+  function replace(id,fn){const el=document.getElementById(id);if(el)I18n.setHTML(el,fn());}
   function render(){
     replace('market-signals',summary);replace('event-radar',()=>calendarPanel()+oddsPanel());replace('market-flow',flow);
   }
