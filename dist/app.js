@@ -47,7 +47,7 @@
     document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     const [title,subtitle]=screens[view];
     $('#page-title').textContent=I18n.t(title);$('#subtitle').textContent=I18n.t(subtitle);
-    document.title=I18n.t(`${title} · 相衡`);render();
+    document.title=I18n.t(`${title} · Kevin Li 交易辅助网站`);render();
   }
   function go(view) {
     if(location.hash==='#'+view) nav(view); else location.hash=view;

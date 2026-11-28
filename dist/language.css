@@ -44,4 +44,9 @@ html[lang=en] .bt-table td,html[lang=en] .bt-table th{font-family:var(--sans);fo
 }
 html[lang=en] .brand strong{font-size:18px;letter-spacing:.02em;white-space:nowrap}
 html[lang=en] .brandmark{flex-shrink:0;width:18px}
+.bar .brandcopy{display:flex;flex-direction:column;min-width:0;gap:2px}
+.bar .brandcopy strong{font-size:20px;letter-spacing:.01em;line-height:1.15;white-space:nowrap}
+.bar .brandcopy small{font-size:12px;letter-spacing:0;line-height:1.4;color:#c5cccf;white-space:normal}
+.bar .brandmark{flex-shrink:0;width:18px}
+.footer-brand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 

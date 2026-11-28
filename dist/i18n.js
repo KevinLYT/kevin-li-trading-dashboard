@@ -17,9 +17,10 @@
           indexes.push(part.slice(1,-1));
           return '([^。]*?)';
         }).join('');
-        patterns.push({regex:new RegExp('^'+source+'$'),indexes,translated});
+        patterns.push({regex:new RegExp('^'+source+'$'),indexes,translated,specificity:original.replace(/\{\d+\}/g,'').length});
       }else dictionary.set(original,translated);
     }
+    patterns.sort((a,b)=>b.specificity-a.specificity);
     phrases=[...dictionary].sort((a,b)=>b[0].length-a[0].length);
   }
   function t(value){
@@ -61,6 +62,8 @@
   function start(){
     document.documentElement.lang=english?'en':'zh-CN';
     document.title=t(document.title);
+    const description=document.querySelector('meta[name="description"]');
+    if(description)description.content=t(description.content);
     localize(document.body);
     const switcher=document.getElementById('language-switch');
     switcher.value=lang;

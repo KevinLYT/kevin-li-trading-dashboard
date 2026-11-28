@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#eae9e7"><meta name="description" content="相衡研究台，比较 Bitget 加密现货与美股代币的相对强弱、流动性和消息影响。">
-<title>相衡 · 市场研究台</title>
+<meta name="theme-color" content="#eae9e7"><meta name="description" content="Kevin Li 交易辅助网站：比较 Bitget 加密现货与美股代币，研究 BTC 日线信号、宏观事件和相对强弱。">
+<title>Kevin Li 交易辅助网站</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%2330303f'/%3E%3Cpath d='M6 25L16 10h5L11 25zm11 0l10-15h4L21 25z' fill='%23d7d1ed'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="radar.css">
@@ -13,13 +13,13 @@
 <script defer src="snapshot.js"></script><script defer src="research.js"></script><script defer src="market.js"></script><script defer src="display.js"></script>
 <script defer src="calendar.js"></script><script defer src="radar-data.js"></script><script defer src="radar-snapshot.js"></script><script defer src="radar.js"></script><script defer src="bottom-math.js"></script><script defer src="bottom.js"></script><script defer src="app.js"></script>
 </head><body>
-<header><div class="bar"><a class="brand" href="#overview" aria-label="相衡市场总览"><span class="brandmark" aria-hidden="true"><i></i><i></i></span><strong>相衡</strong></a>
+<header><div class="bar"><a class="brand" href="#overview" aria-label="Kevin Li 交易辅助网站首页"><span class="brandmark" aria-hidden="true"><i></i><i></i></span><span class="brandcopy"><strong>Kevin Li</strong><small>交易辅助网站</small></span></a>
 <nav aria-label="主要导航"><button data-view="overview">市场总览</button><button data-view="bottom">抄底指标</button><button data-view="radar">宏观雷达</button><button data-view="compare">比率研究</button><button data-view="news">消息追踪</button><button data-view="watch">我的自选</button></nav>
 <label class="language-control" data-i18n-ignore><span>Language / 语言</span><select id="language-switch" aria-label="Language / 语言"><option value="zh">中文</option><option value="en">English</option></select></label></div></header>
 <main>
 <div class="page-head"><div><h1 id="page-title"></h1><p id="subtitle"></p></div><div class="sync"><small id="status" role="status"></small><button class="btn" id="refresh"></button></div></div>
 <div id="content"></div>
-<footer><span><b>相衡</b> &nbsp; MARKET LENS</span><button data-action="method">数据口径与评分方法 ↗</button></footer>
+<footer><span class="footer-brand"><b>Kevin Li</b> <span>交易辅助网站</span></span><button data-action="method">数据口径与评分方法 ↗</button></footer>
 </main>
 <dialog id="modal"><div class="dialog-top"><h2 id="dialog-title"></h2><button class="icon-btn" id="close-modal" aria-label="关闭">×</button></div><div id="dialog-body"></div></dialog>
 <div id="toast" role="status"></div>

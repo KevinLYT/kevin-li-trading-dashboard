@@ -1,7 +1,8 @@
 I18n.add({
-  "相衡": "Market Lens",
-  "相衡 · 市场研究台": "Market Lens · Research Desk",
-  "相衡市场总览": "Market Lens overview",
+  "Kevin Li 交易辅助网站": "Kevin Li Trading Dashboard",
+  "Kevin Li 交易辅助网站首页": "Kevin Li Trading Dashboard home",
+  "交易辅助网站": "Trading Dashboard",
+  "Kevin Li 交易辅助网站：比较 Bitget 加密现货与美股代币，研究 BTC 日线信号、宏观事件和相对强弱。": "Kevin Li Trading Dashboard: compare Bitget spot crypto and tokenized US stocks, explore BTC daily signals, macro events and relative strength.",
   "主要导航": "Main navigation",
   "关闭": "Close",
   "市场总览": "Overview",
