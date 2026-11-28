@@ -4,11 +4,11 @@
 
 ## 功能 / Features
 
-- BTC 日线图、EMA21 / 55 / 100 / 200、AHR999 与保守的阶段信号；历史信号后的收益及回撤复盘。
+- BTC 日线图、EMA21 / 55 / 100 / 200、AHR999 与 RSI14。默认打开 BTC 工作台，严格阶段要求八项条件同时满足，其中 RSI14 须连续三个已收盘日处于 50–65；历史信号后的收益及回撤复盘。
 - 宏观日历、Polymarket 概率、恐惧与贪婪指数。
-- Binance / Coinbase 盘口与**情景估算**的潜在清算区。
+- Binance / Coinbase 现货小时 K 线、成交量柱和盘口，叠加同一场所合约数据推算的横向清算热区。可切换 24 / 48 / 72 小时，斜线表示缺少热区数据。
 - 资产筛选、研究评分、7 / 30 / 90 日相对强弱比较、新闻及浏览器本地自选。
-- English / 中文切换；使用 `?lang=en#overview` 或 `?lang=zh#overview` 直接打开相应语言。
+- English / 中文切换；使用 `?lang=en#bottom` 或 `?lang=zh#bottom` 直接打开相应语言。
 
 ## 本地运行 / Local development
 

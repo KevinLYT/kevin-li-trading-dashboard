@@ -13,6 +13,19 @@ export const Venues=(()=>{
     if(!asks.length||!bids.length||bids[0][0]>asks[0][0])throw Error('盘口不完整');
     return {bids,asks,at:Date.parse(x.time)||Date.now(),quote:bin?'USDT':'USD',pair:t+(bin?'/USDT':'/USD'),url};
   }
+  async function candles(t,v){
+    validate(t,v);
+    const bin=v==='binance',now=Date.now(),start=Math.floor(now/hour)*hour-95*hour;
+    const url=bin?`https://data-api.binance.vision/api/v3/klines?symbol=${t}USDT&interval=1h&limit=96`:
+      `https://api.exchange.coinbase.com/products/${t}-USD/candles?`+new URLSearchParams({granularity:3600,start:new Date(start).toISOString(),end:new Date(now).toISOString()});
+    const raw=await json(url);
+    if(!Array.isArray(raw))throw Error('K 线格式异常');
+    const mapped=raw.map(c=>bin?{t:+c[0]+hour,o:+c[1],h:+c[2],l:+c[3],p:+c[4],volume:+c[5]}:
+      {t:+c[0]*1000+hour,o:+c[3],h:+c[2],l:+c[1],p:+c[4],volume:+c[5]});
+    const bars=[...new Map(mapped.filter(c=>Object.values(c).every(Number.isFinite)&&c.t>start&&c.t-hour<=now&&c.l>0&&c.h>=Math.max(c.o,c.p)&&c.l<=Math.min(c.o,c.p)&&c.volume>=0).map(c=>[c.t,c])).values()].sort((a,b)=>a.t-b.t).slice(-96);
+    if(bars.length<24)throw Error('K 线不足');
+    return {bars,at:now,quote:bin?'USDT':'USD',pair:t+(bin?'/USDT':'/USD'),url,source:bin?'Binance 现货小时线':'Coinbase 现货小时线'};
+  }
   async function coinbase(t){
     const [root,size]=products[t],id=root+'-20DEC30-CDE',base='https://api.coinbase.com/api/v3/brokerage/market/products/'+id;
     const end=Math.floor(Date.now()/1000);
@@ -53,5 +66,5 @@ export const Venues=(()=>{
     return {...m,bars,at:bars.at(-1).t};
   }
   async function model(t,v){validate(t,v);return normalize(await(v==='binance'?archive(t):coinbase(t)));}
-  return {products,book,model};
+  return {products,book,model,candles};
 })();

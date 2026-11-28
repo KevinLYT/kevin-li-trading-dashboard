@@ -1,0 +1,131 @@
+/* Trading workspace: a single plotting surface, a narrow research rail, and tabular readings. */
+:root,html[lang=en] {
+  color-scheme: dark;
+  --paper:#0e1117; --card:#151a22; --ink:#e2e6ed; --muted:#a0aabb;
+  --line:#303743; --primary:#355c91; --positive:#96bdf2; --red:#f09a8c;
+  --surface:#1d2430; --axis:#9da8b9; --rail-width:180px;
+  --sans:Inter,"Microsoft YaHei UI","PingFang SC",Arial,sans-serif;
+}
+body {font-variant-numeric:tabular-nums}
+header {background:#11151c;border-right:1px solid var(--line)}
+.bar .brandcopy strong {font-size:20px;letter-spacing:-.035em;font-weight:650}
+.brandmark i {background:#a0b8dd}
+.bar .brandcopy small,.bar nav button,.language-control {color:var(--muted)}
+.bar nav button.on,.bar nav button:hover {color:var(--ink);background:#232b38;box-shadow:none}
+.bar nav button.on {box-shadow:inset 2px 0 #92b6e9}
+.nav-group {display:block;color:#8d99aa;font-size:11px;font-weight:600;letter-spacing:.05em;padding:12px 11px 4px}
+.nav-group:not(:first-child){margin-top:12px;border-top:1px solid var(--line)}
+.language-control select,.bt-jump select,select,input,.search,.select,.btn,.icon-btn,.pill,.sync .btn {background:var(--surface);border-color:var(--line);color:var(--ink);border-radius:3px}
+.page-head,.page-head h1 {letter-spacing:-.025em}
+.page-head h1 {font-size:clamp(21px,2vw,29px)}
+.page-head {margin:16px 0}.page-head p,.sync small {color:var(--muted)}
+.panel,.chart-card,.signal,.bt-chart,.bt-history,.radar-strip {border-radius:3px;border-color:var(--line)}
+.chart-card,.bt-terminal {background:#11161e}
+.section-title h2,.panel h2,.panel h3 {letter-spacing:0}
+.radar-strip {gap:0;margin-bottom:14px}
+.radar-strip .signal {padding:10px 14px;background:var(--card)}
+.signal-cap,.signal-cap b,.signal-main small,.micro,.eyebrow,.method p,.asset small,.news-card p,.event-time,footer,footer button {color:var(--muted)}
+.signal-main,html[lang=en] .signal-main {font-size:17px;line-height:1.4;letter-spacing:-.025em;margin-top:4px}
+.signal-main.number,html[lang=en] .signal-main.number {font-size:22px}
+.signal-meta,.signal-bottom small,.signal-main small {font-size:11px}
+.signal-bottom {padding-top:4px}
+.signal-bottom button,.source-link,.small-link,.bt-data-source a,.bt-foot a,.bt-method a {color:var(--positive)}
+.bt-verdict,html[lang=en] .bt-verdict {color:#c9d1de;margin:0;padding:9px 0;font-size:14px}
+.bt-verdict strong {color:#e8c689}
+.bt-stages {display:flex;flex-wrap:wrap;gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.bt-stages span {padding:5px 11px;font-size:11px;color:var(--axis);border-bottom:2px solid transparent}
+.bt-stages .active {border-color:#d5ae70;color:#ebc68c;font-weight:650}
+.bt-chart,html[lang=en] .bt-chart {grid-template-columns:minmax(0,1fr) clamp(230px,22%,310px);align-items:stretch}
+.bt-terminal {padding:15px 15px 0}
+.bt-price,.bt-legend .bt-ahr,.bt-inspector,.bt-returns>div,.bt-fold,.bt-readout,.radar-footer,.quote,tbody tr,.odd-row,.event-list article,.news-card {border-color:var(--line)}
+.bt-price strong {font-family:var(--mono);font-weight:500;font-size:23px}
+.bt-pair small,.bt-chart-head small,.bt-legend button,.bt-kind,.bt-readout,.bt-jump,.bt-current-heading time,.bt-condition-list b,.bt-rsi-caution,.liq-note,.liq-timestamps,.liq-legend {color:var(--muted)}
+.bt-readout b,.bt-legend button:hover,.bt-benchmark summary,.bt-condition-list .met span {color:var(--ink)}
+.bt-plot text,.signal-path text,.liq-svg text {fill:var(--axis);font:11px var(--mono)}
+.bt-ranges,.tabs,.bt-legend button.off,.tab-btn,.bt-kind,.bt-check {background:transparent;color:var(--muted)}
+.bt-kind.active,.bt-kind:hover,.tab-btn.on,.tab-btn:hover,.bt-ranges .tab-btn.on,.bt-ranges .tab-btn:hover,.btn:hover,.pill:hover,.icon-btn:hover {background:#283344;color:#e5edf8}
+.bt-legend button.off {opacity:.6}
+.bt-inspector {background:var(--card);padding:14px;border-left:1px solid var(--line)}
+.bt-current-heading,.bt-condition-list>div,.liq-toolbar,.liq-toolbar>div,.liq-legend,.liq-readout,.liq-timestamps {display:flex;align-items:center;gap:8px}
+.bt-current-heading,.bt-condition-list>div,.liq-toolbar {justify-content:space-between}
+.bt-current-heading h2,.bt-inspector .bt-review-title {font-size:14px}
+.bt-current-heading time,.bt-rsi-caution,.bt-current-metrics small,.bt-condition-list {font-size:11px}
+.bt-current-stage {font-size:19px;display:block;margin:4px 0 10px;font-weight:550}
+.bt-current-metrics {display:grid;grid-template-columns:1fr 1fr;background:#10151d;border-block:1px solid var(--line);padding:7px 0}
+.bt-current-metrics span {padding:0 9px;font:11px var(--mono);color:var(--muted)}
+.bt-current-metrics span+span {border-left:1px solid var(--line)}
+.bt-current-metrics b,.bt-current-metrics small {display:block}
+.bt-current-metrics b {color:var(--ink);font:500 18px/1.6 var(--mono)}
+.bt-current-metrics small {font-family:var(--sans)}
+.bt-condition-list {margin:7px 0 4px}
+.bt-condition-list>div {padding:2px 0}
+.bt-condition-list b {font-weight:400}
+.bt-condition-list .met b {color:var(--positive)}
+.bt-condition-list .met b::before {content:"✓ ";font-weight:bold}
+.bt-rsi-caution,.liq-note {line-height:1.5}
+.bt-current .small-link {padding:4px 0}
+.bt-review-title {margin:10px 0 6px!important;padding-top:10px;border-top:1px solid var(--line)}
+.bt-result {padding-top:8px}.return-path {margin:6px 0}
+.bt-returns dd {font-size:14px}.bt-event-id strong {font-size:16px}
+.bt-fold .bt-card,.bt-benchmark,.bt-bench>div,.detail-nums div,.odd-col-head,.model-note,.odds-note,th,.count,.tag,.bt-check.pass {background:var(--surface);border-color:var(--line);color:var(--ink)}
+.bt-check.pass,.bt-summary b {color:#c3b1e7}
+tbody tr:hover,.odd-bar i {background:#242c39}
+.odd-row.top .odd-bar i {background:#3b435a}
+.news-card,.news-grid .news-card {background:transparent}
+dialog,.dialog-top {background:var(--card);color:var(--ink)}
+.book-line i {background:#253347}.book-side:last-child .book-line i {background:#38292d}
+.flow-grid {grid-template-columns:minmax(0,1fr) minmax(245px,24%);gap:10px}
+.flow-chart-card {grid-column:1;grid-row:1}.flow-grid>.flow-card:first-child {grid-column:2;grid-row:1}
+.flow-card {padding:14px}.flow-card .panel-head {margin-bottom:8px}
+.liq-toolbar {flex-wrap:wrap;border-block:1px solid var(--line);padding:8px 0}
+.liq-toolbar>div,.liq-legend,.liq-readout,.liq-timestamps {flex-wrap:wrap}
+.liq-toolbar strong,.liq-toolbar b {font:600 16px var(--mono)}
+.liq-toolbar small,.liq-toolbar span,.liq-legend,.liq-timestamps,.liq-note {font-size:11px}
+.liq-toolbar small,.liq-toolbar span {color:var(--muted)}
+.liq-legend {padding:7px 0;gap:7px 11px}
+.liq-legend span {display:inline-flex;align-items:center;gap:5px}
+.liq-legend b {font-weight:500;color:#e1c396}
+.liq-up,.liq-down {display:inline-block;width:7px;height:7px;background:#91b9f0}
+.liq-down {background:#ec907d}
+.liq-spectrum {width:39px;height:5px;background:linear-gradient(to right,#474363,#bd8792,#f2cf90)}
+.liq-scroll {overflow-x:auto;background:#10151e}
+.liq-svg {width:100%;min-width:580px;display:block;cursor:crosshair}
+.liq-grid {stroke:#323b49;stroke-width:.75;fill:none}
+.liq-readout {font:11px/1.6 var(--mono);padding:7px 0;border-bottom:1px solid var(--line)}
+.liq-readout em {color:#e5c998;font-style:normal}.liq-timestamps {padding:5px 0;justify-content:space-between}
+@media(min-width:1001px){
+  main {padding-inline:clamp(16px,1.65vw,32px)}
+  .bar {padding:22px 9px 8px;gap:23px}
+  .bar nav button {padding:9px 11px}
+}
+@media(max-width:1100px){.flow-grid {grid-template-columns:1fr}.flow-chart-card,.flow-grid>.flow-card:first-child {grid-column:1;grid-row:auto}.flow-chart-card {order:-1}}
+@media(max-width:1000px){
+  .nav-group {display:none}
+  .bar,html[lang=en] .bar {display:flex;flex-wrap:wrap;padding:8px 14px 0;gap:4px 10px}
+  .bar nav,html[lang=en] .bar nav {order:3;width:100%;overflow-x:auto;justify-content:flex-start;gap:8px}
+  .bar nav button,.bar nav button.on {white-space:nowrap;flex:none}
+  .bar nav button.on {box-shadow:inset 0 -2px #92b6e9}
+}
+@media(max-width:760px){
+  main {padding:0 10px}
+  .bt-chart,html[lang=en] .bt-chart {display:block}
+  .bt-terminal {padding:12px 10px 0}
+  .bt-inspector,html[lang=en] .bt-inspector {display:block;border-left:0;border-top:1px solid var(--line)}
+  .bt-current {display:flow-root}
+  .bt-condition-list {display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+  .bt-stages span {padding:4px 5px}
+  .bt-result {gap:5px 10px}
+  .terminal-risk-strip .radar-strip,html[lang=en] .terminal-risk-strip .radar-strip {display:flex;overflow-x:auto;scroll-snap-type:x proximity}
+  .terminal-risk-strip .signal,html[lang=en] .terminal-risk-strip .signal {display:flex;flex:0 0 min(185px,68vw);padding:7px 9px;border:0;border-right:1px solid var(--line);scroll-snap-align:start}
+  .terminal-risk-strip .signal-bottom {flex-direction:row;align-items:baseline}
+  .flow-filters,.flow-control,.liq-toolbar>div {flex-wrap:wrap}
+}
+.bt-ranges .tab-btn {color:var(--muted)}
+.bt-ranges .tab-btn.on {color:var(--ink)}
+body .signal.sentiment .signal-main {color:var(--ink)}
+.filters :is(input,select),.form-grid select,.flow-filters select,.bt-controls select,.bt-toolbar input,.radar-tools select {background:var(--surface);border-color:var(--line);color:var(--ink)}
+.news-card .source-link,.bt-review-title+.bt-jump select {color:var(--ink)}
+@media(min-width:1001px) and (max-height:780px) {
+  .terminal-risk-strip .signal {padding-block:7px}
+  .bt-current-metrics span {padding-inline:6px}
+}

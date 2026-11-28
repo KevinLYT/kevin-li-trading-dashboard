@@ -14,14 +14,15 @@
   const state={view:'overview',a:'BTC',b:'ETH',period:30,type:'focus',search:'',tag:'',chain:'',minVol:0,
     advanced:false,order:'score',descending:true,page:1,newsText:'',newsDir:'all',newsSource:'all'};
   const screens={
-    bottom:['抄底指标',''],
-    overview:['市场总览','Bitget 现货研究池'],
+    bottom:['BTC 抄底工作台',''],
+    liquidity:['清算与盘口','现货走势、成交量与合约清算情景'],
+    overview:['资产筛选','Bitget 现货研究池'],
     radar:['宏观雷达','公布时间采用纽约时间，预测概率取自对应市场。'],
     compare:['比率研究','按共同交易日收盘价对齐'],
     news:['消息追踪',''],
     watch:['我的自选','标星的资产保存在当前浏览器。']
   };
-  const navigationIcons={overview:'grid',bottom:'chart',radar:'pulse',compare:'exchange',news:'news',watch:'star'};
+  const navigationIcons={overview:'grid',bottom:'chart',liquidity:'pulse',radar:'pulse',compare:'exchange',news:'news',watch:'star'};
   for(const item of document.querySelectorAll('nav [data-view]')){
     item.insertAdjacentHTML('afterbegin',ico(navigationIcons[item.dataset.view]));
   }
@@ -37,11 +38,17 @@
   }
   function syncStatus() {
     if(state.view==='bottom'){BottomLab.status();return;}
+    if(state.view==='liquidity'){
+      $('#status').textContent='';
+      $('#refresh').textContent=I18n.t('刷新行情');
+      $('#refresh').disabled=false;
+      return;
+    }
     const refresh=$('#refresh');refresh.innerHTML=ico('refresh')+(refreshing?'更新中':'刷新行情');refresh.disabled=refreshing;I18n.localize(refresh);
     $('#status').textContent=I18n.t(`${syncText} · ${date(data.at)} ${clock(data.at)} UTC`);
   }
   function nav(view) {
-    if(!screens[view])view='overview';
+    if(!screens[view])view='bottom';
     if(state.view!==view){state.page=1;if(view==='watch')state.type='all';}
     state.view=view;document.body.dataset.view=view;
     document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -132,15 +139,16 @@
   }
   function render() {
     if(state.view==='bottom'){
-      if(!document.getElementById('btc-bottom'))content.innerHTML='<div id="btc-bottom"></div>';
-      BottomLab.mount();syncStatus();return;
+      if(!document.getElementById('btc-bottom'))content.innerHTML='<div id="market-signals" class="terminal-risk-strip"></div><div id="btc-bottom"></div>';
+      BottomLab.mount();Radar.render();Radar.refresh();syncStatus();return;
     }
     if(state.view==='overview')content.innerHTML=`<div class="overview-grid">${chart()}${pulse()}</div>${screen()}<section class="panel news-section"><div class="section-title"><div class="head-label">${ico('news')}<h2>消息追踪</h2></div>${btn('news','全部消息 ↗','small-link')}</div>${newsList(stories,3)}</section>`;
+    else if(state.view==='liquidity')content.innerHTML='<div id="market-signals"></div><div id="market-flow"></div>';
     else if(state.view==='compare')content.innerHTML=comparison();
     else if(state.view==='watch')content.innerHTML=screen();
     else if(state.view==='radar')content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div>';
     else content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div><h2 class="news-separator">标的消息与公告</h2>'+newsPage();
-    if(state.view==='overview')content.insertAdjacentHTML('afterbegin','<div id="market-signals"></div><div id="market-flow"></div>');
+    if(state.view==='overview')content.insertAdjacentHTML('afterbegin','<div id="market-signals"></div>');
     I18n.localize(content);Radar.render();Radar.refresh();syncStatus();bindChart();
   }
   function bindChart() {
@@ -264,7 +272,7 @@
     }catch{syncText='接口未连通，显示快照';}
     finally{refreshing=false;syncStatus();}
   }
-  $('#refresh').onclick=()=>{if(state.view==='bottom'){BottomLab.refresh(true);return;}Radar.refresh(true);refresh();};
+  $('#refresh').onclick=()=>{if(state.view==='bottom'){BottomLab.refresh(true);Radar.refresh(true);return;}Radar.refresh(true);if(state.view!=='liquidity')refresh();};
   window.addEventListener('hashchange',()=>nav(location.hash.slice(1)));
   recalc();nav(location.hash.slice(1));
   setTimeout(refresh,500);

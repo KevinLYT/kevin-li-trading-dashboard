@@ -30,9 +30,19 @@
     return validate(bars);
   }
   const labels=['继续观望','回撤观察','短线企稳','均线修复','严格条件齐备'];
+  function rsiSeries(bars,period=14){
+    let gain=0,loss=0;
+    return bars.map((b,i)=>{
+      if(!i)return null;
+      const change=b[4]-bars[i-1][4],up=Math.max(0,change),down=Math.max(0,-change);
+      if(i<=period){gain+=up;loss+=down;if(i<period)return null;gain/=period;loss/=period;}
+      else {gain=(gain*(period-1)+up)/period;loss=(loss*(period-1)+down)/period;}
+      return gain===0&&loss===0?50:loss===0?100:100-100/(1+gain/loss);
+    });
+  }
   function study(bars){
     validate(bars);
-    const out=[],ema={},sums={};let sumLog=0;
+    const out=[],ema={},sums={},rsiValues=rsiSeries(bars);let sumLog=0;
     for(let i=0;i<bars.length;i++){
       const [t,o,h,l,c]=bars[i],current={};
       for(const p of periods){
@@ -46,7 +56,7 @@
       const cost=i>=199?Math.exp(sumLog/200):null;
       const growth=10**(5.84*Math.log10((t-genesis)/DAY)-17.01);
       const ahr=cost?c*c/(cost*growth):null;
-      const r={i,t,o,h,l,c,ema:current,cost,growth,ahr,stage:null,checks:[]};
+      const r={i,t,o,h,l,c,ema:current,cost,growth,ahr,rsi:rsiValues[i],stage:null,checks:[]};
       out.push(r);
       // Full warm-up includes EMA200's 20-day slope and each low's prior 63-day high.
       if(i<219)continue;
@@ -67,8 +77,10 @@
       const floor=Math.min(...window.map(x=>x.ahr??Infinity));
       const valuation=floor<.45&&ahr<1.2;
       const stretch=c/current[55]-1;
+      const rsiConfirmed=rsiValues.slice(i-2,i+1).every(v=>v>=50&&v<=65);
+      const rsiDays=rsiValues.slice(i-2,i+1).reverse().findIndex(v=>v<50||v>65);
       Object.assign(r,{troughDate:trough.t,trough:trough.l,drawdown,lowAge:i-trough.i,floor,stretch,streak,rising21,rising55,
-        checks:[drawdown>=.15,stable,middle,long100,long200,valuation,stretch<=.12]});
+        rsiConfirmed,rsiDays:rsiDays===-1?3:rsiDays,checks:[drawdown>=.15,stable,middle,long100,long200,valuation,stretch<=.12,rsiConfirmed]});
       r.stage=!r.checks[0]?0:!stable?1:!middle?2:r.checks.every(Boolean)?4:3;
     }
     return out;
@@ -120,5 +132,5 @@
     for(let i=219;i+30<=asof;i++)returns.push(rows[i+30].c/rows[i].c-1);
     return summarizeReturns(returns);
   }
-  globalThis.BottomMath={DAY,periods,labels,date,lastClosed,validate,loadRange,study,episodes,hindsight,outcome,crossings,summarizeReturns,benchmark30};
+  globalThis.BottomMath={DAY,periods,labels,date,lastClosed,validate,loadRange,study,rsiSeries,episodes,hindsight,outcome,crossings,summarizeReturns,benchmark30};
 })();

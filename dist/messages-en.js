@@ -323,7 +323,7 @@ I18n.add({
   "AHR999 =（美元收盘价 ÷ 近 200 日日收盘几何均价）×（美元收盘价 ÷ 币龄模型估值）。币龄从 2009-01-03 起按 UTC 日期差计算，模型估值 = 10": "AHR999 = (USD close ÷ 200-day geometric mean of daily closes) × (USD close ÷ Bitcoin-age model value). Age is measured in UTC days since 2009-01-03. Model value = 10",
   "5.84 × log₁₀(币龄天数) − 17.01": "5.84 × log₁₀(age in days) − 17.01",
   "日线阶段规则": "Daily stage rules",
-  "近 42 日最低价相对于该低点之前 63 日最高价须回撤至少 15%。同价低点取最近一次。七项条件见「当天的证据」；同一日全部满足才进入最高阶段，任一条件失效即重新判断。短暂反弹或偏离 EMA55 太远，均会限制等级。": "The trailing 42-day low must be at least 15% below the highest price in the 63 days preceding that low. Equal lows use the most recent date. The seven criteria appear under Evidence on this date. All must hold on the same day for the highest stage; a failed criterion prompts reassessment. Brief rebounds or excessive distance above EMA55 limit the stage.",
+  "近 42 日最低价相对于该低点之前 63 日最高价须回撤至少 15%。同价低点取最近一次。八项条件见「当天的证据」；同一日全部满足才进入最高阶段，任一条件失效即重新判断。短暂反弹或偏离 EMA55 太远，均会限制等级。": "The trailing 42-day low must be at least 15% below the highest price in the 63 days preceding that low. Equal lows use the most recent date. The eight criteria appear under Evidence on this date. All must hold on the same day for the highest stage; a failed criterion prompts reassessment. Brief rebounds or excessive distance above EMA55 limit the stage.",
   "EMA 用前 N 根收盘算术均值初始化，随后按 2/(N+1) 递推。前 219 根日线用于预热。每根已收盘日线只使用当日及更早信息。上述阶段阈值由本站设定，没有经过独立样本外验证；历史阶段统计是描述性复盘，样本少时尤其容易误判。事后底部筛选有意使用未来走势，仅用于学习。": "EMAs start with the arithmetic mean of the first N closes and then update using 2/(N+1). The first 219 daily candles are warm-up data. Every completed candle uses only information available that day or earlier. These site-defined thresholds have not undergone independent out-of-sample validation. Historical stage statistics are descriptive, with greater uncertainty for small samples. Hindsight low detection deliberately uses future prices for learning.",
   "AHR999 公式说明 ↗": "AHR999 formula",
   "几何均价实现参考 ↗": "Geometric-mean reference implementation",
@@ -479,7 +479,7 @@ I18n.add({
   "AHR999 回落到 1.20 以下": "AHR999 below 1.20",
   "与 EMA55 的上方偏离缩至 12% 以内": "price extension above EMA55 to fall to 12% or less",
   "，要进入「{0}」，还需{1}。": ". To reach {0}, still needed: {1}.",
-  "，七项条件已全部满足，已到本指标最高阶段。": ". All seven conditions are met, the highest stage in this model.",
+  "，八项条件已全部满足，已到本指标最高阶段。": ". All eight conditions are met, the highest stage in this model.",
   "截至 {0}": "As of {0}",
   "前高至近 42 日低点回撤 {0}%，门槛 15%。": "Drawdown from the prior high to the trailing 42-day low is {0}%; the threshold is 15%.",
   "参考低点 {0} 美元（{1}），已过 {2} 天。需保持 5 天、连续 3 日收于 EMA21 上方，且 EMA21 高于 5 日前。": "Reference low ${0} on {1}, {2} days ago. It must hold for 5 days, with 3 consecutive closes above EMA21 and EMA21 above its value 5 days earlier.",
@@ -547,4 +547,20 @@ I18n.add({
 I18n.add({
   "每档首次进入后 30 日内去重。": "Each stage’s entries are deduplicated within 30 days.",
   "收益以触发日收盘为基准，未计交易成本。": "Returns use the signal-day close and exclude trading costs."
+});
+I18n.add({
+  "交易工作台":"Workspace","市场研究":"Research","BTC 抄底工作台":"BTC Bottom Monitor","清算与盘口":"Liquidity & Depth","资产筛选":"Asset Screener",
+  "现货走势、成交量与合约清算情景":"Spot candles, volume and modeled futures liquidation levels",
+  "截止日状态":"As-of readings","阶段进度":"Signal stages","前期回撤":"Prior drawdown","低点与 EMA21":"Low and EMA21","EMA55 修复":"EMA55 recovery",
+  "EMA100 止跌":"EMA100 trend","EMA200 止跌":"EMA200 trend","AHR999 估值":"AHR999 valuation","偏离限制":"Distance from EMA55",
+  "RSI 动能确认":"RSI confirmation","已满足":"Met","等待":"Pending","查看证据与规则":"View evidence and rules",
+  "超卖，等待修复":"Oversold","超买，避免追涨":"Overbought","动能偏弱":"Weak momentum","动能偏热":"Elevated momentum","动能恢复区间":"Recovery range","估值参考":"Valuation reference",
+  "RSI 超卖不是买入信号。严格阶段要求 8 项条件同日满足。":"Oversold RSI alone cannot trigger a signal. The strict stage requires all eight conditions at the same daily close.",
+  "RSI14 为 {0}。":"RSI14 is {0}.","需连续 3 日保持在 50–65，当前连续 {0} 日。":"Three consecutive closes with RSI between 50 and 65 are required. Current streak: {0}.",
+  "低于 30 只代表超卖，不构成买入信号。":"A reading below 30 indicates oversold momentum.",
+  "RSI14 连续 3 日保持在 50–65（当前连续 {0} 日）":"three consecutive daily RSI14 readings between 50 and 65 (current streak: {0})",
+  "RSI14 动能确认":"RSI14 momentum confirmation","RSI 计算参考":"RSI calculation reference",
+  "RSI14 使用 Wilder 平滑：前 14 个日变化的平均涨跌幅初始化，之后按 1/14 递推。超卖线为 30、超买线为 70；没有涨跌时记为中性 50。严格阶段额外要求连续 3 个已收盘日的 RSI 都在 50–65，避免仅因超卖或过热反弹进入最高阶段。这是本站的保守过滤假设，尚未经样本外验证；所有历史信号都使用当前八项规则重算。":"RSI14 uses Wilder smoothing. The initial average gain and loss use 14 daily changes, followed by updates with a weight of 1/14. The reference levels are 30 and 70. A flat series reads 50. The strict stage requires RSI to close between 50 and 65 for three consecutive days. This dashboard-specific filter has no independent out-of-sample validation. Historical signals use the same eight rules.",
+  "K 线与清算热区":"Candles & liquidation zones","合约数据来源":"Futures data source",
+  "每根已收盘合约小时线假设多空在收盘价开仓，各自距追保价 1%、3%、6% 三档等权，以成交额加权（Coinbase 按合约乘数折算）。触及的价位和超过 24 小时的假设仓位退出；数据有缺口时清空存量假设。热区不显示最初 24 小时的预热期。亮度只表示所选窗口内的相对集中度，不是清算金额，也不是价格必然到达的目标。":"Each completed futures candle allocates traded notional equally to hypothetical long and short entries with 1%, 3% and 6% buffers. Touched levels expire, as do entries aged 24 hours. A gap resets the model and restarts a 24-hour warm-up. Color shows relative concentration within the visible price and time range. Actual account liquidation amounts are unavailable."
 });
