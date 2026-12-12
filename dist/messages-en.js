@@ -564,3 +564,8 @@ I18n.add({
   "K 线与清算热区":"Candles & liquidation zones","合约数据来源":"Futures data source",
   "每根已收盘合约小时线假设多空在收盘价开仓，各自距追保价 1%、3%、6% 三档等权，以成交额加权（Coinbase 按合约乘数折算）。触及的价位和超过 24 小时的假设仓位退出；数据有缺口时清空存量假设。热区不显示最初 24 小时的预热期。亮度只表示所选窗口内的相对集中度，不是清算金额，也不是价格必然到达的目标。":"Each completed futures candle allocates traded notional equally to hypothetical long and short entries with 1%, 3% and 6% buffers. Touched levels expire, as do entries aged 24 hours. A gap resets the model and restarts a 24-hour warm-up. Color shows relative concentration within the visible price and time range. Actual account liquidation amounts are unavailable."
 });
+I18n.add({
+  "交易工作台":"Trading desk","BTC 抄底":"BTC Bottom","打开交易工作台":"Open trading desk",
+  "清算与盘口":"Liquidity","资产筛选":"Screener","比率研究":"Ratios","宏观雷达":"Macro",
+  "数据口径与评分方法":"Data & scoring"
+});

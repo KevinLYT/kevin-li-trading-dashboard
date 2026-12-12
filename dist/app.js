@@ -16,13 +16,14 @@
   const screens={
     bottom:['BTC 抄底工作台',''],
     liquidity:['清算与盘口','现货走势、成交量与合约清算情景'],
-    overview:['资产筛选','Bitget 现货研究池'],
+    overview:['交易工作台',''],
+    markets:['资产筛选','Bitget 现货研究池'],
     radar:['宏观雷达','公布时间采用纽约时间，预测概率取自对应市场。'],
     compare:['比率研究','按共同交易日收盘价对齐'],
     news:['消息追踪',''],
     watch:['我的自选','标星的资产保存在当前浏览器。']
   };
-  const navigationIcons={overview:'grid',bottom:'chart',liquidity:'pulse',radar:'pulse',compare:'exchange',news:'news',watch:'star'};
+  const navigationIcons={markets:'grid',overview:'chart',bottom:'chart',liquidity:'pulse',radar:'pulse',compare:'exchange',news:'news',watch:'star'};
   for(const item of document.querySelectorAll('nav [data-view]')){
     item.insertAdjacentHTML('afterbegin',ico(navigationIcons[item.dataset.view]));
   }
@@ -37,6 +38,7 @@
     clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>t.classList.remove('show'),2400);
   }
   function syncStatus() {
+    if(state.view==='overview')return;
     if(state.view==='bottom'){BottomLab.status();return;}
     if(state.view==='liquidity'){
       $('#status').textContent='';
@@ -48,7 +50,8 @@
     $('#status').textContent=I18n.t(`${syncText} · ${date(data.at)} ${clock(data.at)} UTC`);
   }
   function nav(view) {
-    if(!screens[view])view='bottom';
+    if(!Object.hasOwn(screens,view))view='overview';
+    if(view!=='overview')Workspace.unmount();
     if(state.view!==view){state.page=1;if(view==='watch')state.type='all';}
     state.view=view;document.body.dataset.view=view;
     document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -142,13 +145,17 @@
       if(!document.getElementById('btc-bottom'))content.innerHTML='<div id="market-signals" class="terminal-risk-strip"></div><div id="btc-bottom"></div>';
       BottomLab.mount();Radar.render();Radar.refresh();syncStatus();return;
     }
-    if(state.view==='overview')content.innerHTML=`<div class="overview-grid">${chart()}${pulse()}</div>${screen()}<section class="panel news-section"><div class="section-title"><div class="head-label">${ico('news')}<h2>消息追踪</h2></div>${btn('news','全部消息 ↗','small-link')}</div>${newsList(stories,3)}</section>`;
+    if(state.view==='overview'){
+      Workspace.mount(content,assets,data);
+      return;
+    }
+    if(state.view==='markets')content.innerHTML=`<div class="overview-grid">${chart()}${pulse()}</div>${screen()}<section class="panel news-section"><div class="section-title"><div class="head-label">${ico('news')}<h2>消息追踪</h2></div>${btn('news','全部消息 ↗','small-link')}</div>${newsList(stories,3)}</section>`;
     else if(state.view==='liquidity')content.innerHTML='<div id="market-signals"></div><div id="market-flow"></div>';
     else if(state.view==='compare')content.innerHTML=comparison();
     else if(state.view==='watch')content.innerHTML=screen();
     else if(state.view==='radar')content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div>';
     else content.innerHTML='<div id="market-signals"></div><div id="event-radar"></div><h2 class="news-separator">标的消息与公告</h2>'+newsPage();
-    if(state.view==='overview')content.insertAdjacentHTML('afterbegin','<div id="market-signals"></div>');
+    if(state.view==='markets')content.insertAdjacentHTML('afterbegin','<div id="market-signals"></div>');
     I18n.localize(content);Radar.render();Radar.refresh();syncStatus();bindChart();
   }
   function bindChart() {
@@ -183,7 +190,7 @@
       <div class="detail-nums">${metrics.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
       <h3>推荐指数　${r.score??'—'} <small class="muted">/ 100</small></h3>${r.parts?r.parts.map(([k,v,max])=>`<div class="factor"><span>${k}</span><span><i style="width:${v/max*100}%"></i></span><b>${fmt(v,1)} / ${max}</b></div>`).join(''):'<p class="note">报价、历史或流动性数据不足，综合评分暂缺。</p>'}
       <h3>利好线索</h3><p class="analysis-line">${esc(pos.join(' ')||'当前指标和近期已收录消息中，暂无明确利好。')}</p><h3>利空与风险</h3><p class="analysis-line">${esc(neg.join(' ')||'当前指标和近期已收录消息中，暂无明确利空。')}</p>
-      <div class="detail-actions"><button class="btn primary" data-research="${t}">${ico('exchange')} 与同类对比</button><button class="btn" data-star="${t}">${ico('star')} ${watch.has(t)?'移出自选':'加入自选'}</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.bitget.com/spot/${encodeURIComponent(r.symbol)}">Bitget 交易页 ↗</a></div>
+      <div class="detail-actions">${Radar.tickers.includes(t)?`<button class="btn primary" data-open-desk="${t}">打开交易工作台</button>`:''}<button class="btn primary" data-research="${t}">${ico('exchange')} 与同类对比</button><button class="btn" data-star="${t}">${ico('star')} ${watch.has(t)?'移出自选':'加入自选'}</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.bitget.com/spot/${encodeURIComponent(r.symbol)}">Bitget 交易页 ↗</a></div>
       ${Radar.nextImpact()}<h3>关联消息 · ${r.news.length}</h3><div class="detail-news">${r.news.slice(0,5).map(n=>newsCard(n,data.at)).join('')||'<p class="note">当前来源中没有匹配记录，消息项取中性基准 5 分。</p>'}</div>`);
   }
   function method() {
@@ -208,6 +215,7 @@
   function clearFilters(){Object.assign(state,{tag:'',chain:'',minVol:0,type:'all',search:'',page:1});}
   document.addEventListener('click',e=>{
     const b=e.target.closest('button,a'), ds=b?.dataset||{};
+    if(ds.openDesk){Workspace.choose(ds.openDesk);modal.close();go('overview');return;}
     if(ds.view){go(ds.view);return;}
     if(ds.detail){detail(ds.detail);return;}
     if(ds.star){const t=ds.star;if(watch.has(t))watch.delete(t);else watch.add(t);save('ml-stars',[...watch]);render();if(modal.open&&activeDetail)detail(activeDetail);notify(watch.has(t)?'已加入自选':'已移出自选');return;}
@@ -227,7 +235,7 @@
     }
     if(action==='peer'){const p=peer(state.a);if(p){state.b=p;render();notify(`已选择 ${assets[p].base} 作为参照`);}return;}
     if(action==='filters'){state.advanced=!state.advanced;render();return;}
-    if(action==='clear'){clearFilters();if(state.view==='watch'&&!watch.size)go('overview');else render();return;}
+    if(action==='clear'){clearFilters();if(state.view==='watch'&&!watch.size)go('markets');else render();return;}
     if(!b){const tr=e.target.closest('[data-row]');if(tr)detail(tr.dataset.row);}
   });
   document.addEventListener('change',e=>{

@@ -4,12 +4,23 @@
   const price=n=>n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const pct=x=>x==null?'未走满':(x>0?'+':'')+(100*x).toFixed(1)+'%';
   const colors={21:'#78a9dd',55:'#d6ac69',100:'#ad8bca',200:'#a3afb9'};
-  const state={asof:null,window:120,view:'signals',threshold:4,fail:false,horizon:21,page:0,hidden:new Set(),inspect:null,method:false,evidence:false,rsi:true,ahr:false,replay:false,marker:null,chartEnd:null,kind:0};
+  const state={asof:null,window:120,view:'signals',threshold:4,fail:false,horizon:21,page:0,hidden:new Set(),inspect:null,method:false,evidence:false,filter:false,rsi:true,ahr:false,replay:false,marker:null,chartEnd:null,kind:0};
   let rows=[],allBars=[],busy=false,lastAttempt=0,message='',snapshotEnd=null;
   const el=()=>document.getElementById('btc-bottom');
   const idx=()=>state.asof==null?rows.length-1:state.asof;
   const byDate=v=>rows.findIndex(r=>date(r.t)===v);
   const source='https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles';
+  function analyzeDaily(bars){
+    const daily=study(bars);
+    // Independent overlay. Never include the channel in the eight daily stage checks.
+    const bands=TradeMath.study({bars,at:bars.at(-1)[0]+86400000,frame:'1D'});
+    daily.forEach((r,i)=>{
+      const {floor,ceiling,mid,lowerTouch,upperTouch}=bands[i];
+      r.band={floor,ceiling,mid,lowerTouch,upperTouch};
+    });
+    return daily;
+  }
+  const lang=(zh,en)=>I18n.english?en:zh;
   async function refresh(force=false){
     if(!el()||busy||(!force&&rows.length&&Date.now()-lastAttempt<300000))return;
     busy=true;lastAttempt=Date.now();status();
@@ -21,13 +32,13 @@
           const extra=JSON.parse(localStorage.getItem('ml-btc-usd-1d')||'[]').filter(b=>b[0]>snapshotEnd&&b[0]<=lastClosed());
           if(extra.length)allBars=validate([...allBars,...extra]);
         }catch{}
-        rows=study(allBars);render();
+        rows=analyzeDaily(allBars);render();
       }
       const end=lastClosed(),last=allBars.at(-1)[0];
       if(last<end||force){
         const start=Math.min(last,end),tail=await loadRange(start,end);
         const merged=validate([...allBars.filter(b=>b[0]<start),...tail]);
-        allBars=merged;rows=study(merged);
+        allBars=merged;rows=analyzeDaily(merged);
         try{localStorage.setItem('ml-btc-usd-1d',JSON.stringify(merged.filter(b=>b[0]>snapshotEnd)));}catch{}
       }
       message='';
@@ -84,6 +95,7 @@
     const width=Math.max(220,Math.round(el().querySelector('.bt-graphic').getBoundingClientRect().width)),right=width<540?49:66,left=7,W=width-right-left;
     const top=17,base=width<500?245:Math.round(Math.max(210,Math.min(360,window.innerHeight*.45-82))),rTop=base+35,rBase=base+129,aTop=(state.rsi?rBase:base)+39,aBase=(state.rsi?rBase:base)+108,n=series.length,dx=W/n,body=Math.max(.75,dx*.65);
     const vals=series.flatMap(r=>[r.h,r.l,...periods.filter(k=>!state.hidden.has(k)).map(k=>r.ema[k]).filter(Number.isFinite)]);
+    if(state.filter)vals.push(...series.flatMap(r=>[r.band.floor,r.band.ceiling]).filter(v=>v>0));
     const min=Math.min(...vals),max=Math.max(...vals),pad=Math.log(max/min)*.10||.015;
     const low=min*Math.exp(-pad),high=max*Math.exp(pad);
     const y=p=>base-Math.log(p/low)/Math.log(high/low)*(base-top);
@@ -102,6 +114,11 @@
     for(let i=0;i<5;i++){const val=low*(high/low)**(i/4),v=y(val);svg+=`<path d="M${left} ${v}h${W}" stroke="#303947" stroke-dasharray="2 5"/><text x="${width-right+6}" y="${v+3}">${Math.round(val).toLocaleString('en-US')}</text>`;}
     series.forEach((r,i)=>{const xi=x(i),color=r.c>=r.o?'#86b4ec':'#df8779';svg+=`<path d="M${xi} ${y(r.h)}V${y(r.l)}" stroke="${color}"/><rect x="${xi-body/2}" width="${body}" y="${Math.min(y(r.c),y(r.o))}" height="${Math.max(1,Math.abs(y(r.o)-y(r.c)))}" fill="${color}"/>`;});
     for(const k of periods)if(!state.hidden.has(k))svg+=`<path d="${path(r=>r.ema[k],y)}" fill="none" stroke="${colors[k]}" stroke-width="1.3" opacity=".87"/>`;
+    if(state.filter){
+      for(const [side,color] of [['floor','#65aeff'],['ceiling','#f08787'],['mid','#a2b9f3']]){
+        svg+=`<path d="${path(r=>r.band[side]>0?r.band[side]:null,y)}" fill="none" stroke="${color}" stroke-width="1.45" stroke-dasharray="${side==='mid'?'none':'5 4'}"/>`;
+      }
+    }
     for(const s of signals){
       const strict=s.level===4,row=rows[s.i],xi=x(s.i-start),anchor=y(strict?row.h:row.l),my=anchor+(strict?-13:13);
       const shape=strict?'M0 -6L6 0 0 6 -6 0Z':'M0 -5.5L6 4.8H-6Z';
@@ -120,8 +137,12 @@
     if(state.rsi){
       const ry=p=>rBase-p/100*(rBase-rTop);
       svg+=`<path d="M${left} ${rTop-22}h${W}" stroke="#303947"/><text x="${left}" y="${rTop-8}">RSI 14 · ${series.at(-1).rsi?.toFixed(1)??'—'}</text><rect x="${left}" y="${ry(70)}" width="${W}" height="${ry(30)-ry(70)}" fill="#a78aca" opacity=".07"/>`;
-      for(const v of [30,50,70])svg+=`<path d="M${left} ${ry(v)}h${W}" stroke="${v===50?'#3c4454':'#726084'}" stroke-dasharray="4 5"/><text x="${width-right+6}" y="${ry(v)+4}">${v}</text>`;
+      for(const v of [30,50,70])svg+=`<path d="M${left} ${ry(v)}h${W}" stroke="${v===50?'#3c4454':v===70?'#9e525a':'#457bb8'}" stroke-dasharray="4 5"/><text x="${width-right+6}" y="${ry(v)+4}">${v}</text>`;
       svg+=`<path class="bt-rsi-line" d="${path(r=>r.rsi,ry)}" fill="none" stroke="#b29bde" stroke-width="1.7"/>`;
+      if(state.filter)series.forEach((r,i)=>{
+        const lower=r.band.lowerTouch && r.rsi<=30,upper=r.band.upperTouch && r.rsi>=70;
+        if(lower||upper)svg+=`<circle cx="${x(i)}" cy="${ry(r.rsi)}" r="3.4" fill="${lower?'#66b4ff':'#ff8589'}" stroke="#11151c"><title>${date(r.t)} · RSI ${r.rsi.toFixed(1)}</title></circle>`;
+      });
     }
     if(state.ahr){
       svg+=`<text x="${left+1}" y="${aTop-10}">AHR999</text><rect x="${left}" y="${ay(.45)}" width="${W}" height="${aBase-ay(.45)}" fill="#29283d"/>`;
@@ -134,7 +155,8 @@
     return `<svg class="bt-plot" viewBox="0 0 ${width} ${axisY+8}" tabindex="0" role="group" aria-label="BTC 美元日线与历史信号，左右键逐日查看，回车选择标记。">${svg}<line id="bt-cross" y1="${top}" y2="${state.ahr?aBase:state.rsi?rBase:base}" stroke="#626879" stroke-dasharray="3 3" pointer-events="none" visibility="hidden"/></svg>`;
   }
   function readout(r){
-    return `<span><b>${date(r.t)}</b> UTC</span><span>开 ${price(r.o)}</span><span>高 ${price(r.h)}</span><span>低 ${price(r.l)}</span><span>收 ${price(r.c)}</span><span>AHR ${r.ahr?.toFixed(3)??'预热'}</span><span>RSI14 ${r.rsi?.toFixed(1)??'预热'}</span>`;
+    const bands=state.filter?`<span class="bt-bands"><span class="up">${lang('下轨','Lower')} ${price(r.band.floor)}</span>　${lang('中轨','Center')} ${price(r.band.mid)}　<span class="down">${lang('上轨','Upper')} ${price(r.band.ceiling)}</span></span>`:'';
+    return `<span><b>${date(r.t)}</b> UTC</span><span>开 ${price(r.o)}</span><span>高 ${price(r.h)}</span><span>低 ${price(r.l)}</span><span>收 ${price(r.c)}</span><span>AHR ${r.ahr?.toFixed(3)??'预热'}</span><span>RSI14 ${r.rsi?.toFixed(1)??'预热'}</span>${bands}`;
   }
   function signalPath(i){
     const last=Math.min(i+90,idx());
@@ -165,7 +187,8 @@
     const choices=all.slice().reverse().map(s=>`<option value="${key(s)}" ${selected&&key(s)===key(selected)?'selected':''}>${date(rows[s.i].t)} · ${signalName(s.level)}</option>`).join('');
     const signalFilter=n=>`<button data-b-kind="${n}" class="bt-kind ${state.kind===n?'active':''}" aria-pressed="${state.kind===n}">${n?'<i class="bt-symbol s'+n+'"></i>':''}${n?signalName(n):'全部信号'}</button>`;
     return `<section class="panel bt-chart"><div class="bt-terminal"><div class="bt-chart-head"><div class="bt-pair"><div><h2>BTC <em>/</em> USD</h2><small>Coinbase 现货 · 日线</small></div></div><div class="bt-price"><strong>$${price(end.c)}</strong><small>${date(end.t)} 收盘</small></div><div class="bt-ranges" aria-label="日线图范围">${[60,120,250].map(n=>btn('range'+n,n+' 日',state.window===n)).join('')}</div></div>
-      <div class="bt-legend">${periods.map(k=>`<button data-b-ema="${k}" class="${state.hidden.has(k)?'off':''}" aria-pressed="${!state.hidden.has(k)}" title="EMA${k} · $${price(end.ema[k])}"><i style="background:${colors[k]}"></i>EMA ${k}</button>`).join('')}<button data-b-action="rsi" aria-pressed="${state.rsi}" class="${state.rsi?'':'off'}"><i style="background:#b29bde"></i>RSI 14 · ${end.rsi.toFixed(1)}</button><button data-b-action="ahr" aria-pressed="${state.ahr}" class="bt-ahr ${state.ahr?'':'off'}">AHR999 · ${end.ahr?.toFixed(3)??'—'} ${state.ahr?'−':'+'}</button></div>
+      <div class="bt-legend">${periods.map(k=>`<button data-b-ema="${k}" class="${state.hidden.has(k)?'off':''}" aria-pressed="${!state.hidden.has(k)}" title="EMA${k} · $${price(end.ema[k])}"><i style="background:${colors[k]}"></i>EMA ${k}</button>`).join('')}<button data-b-action="rsi" aria-pressed="${state.rsi}" class="${state.rsi?'':'off'}"><i style="background:#b29bde"></i>RSI 14 · ${end.rsi.toFixed(1)}</button><button data-b-action="filter" aria-pressed="${state.filter}" class="bt-toggle-filter ${state.filter?'':'off'}"><i style="background:#82a7fb"></i>${lang('通道过滤','Range Filter')} 20 ×2.5 ${state.filter?'−':'+'}</button><button data-b-action="ahr" aria-pressed="${state.ahr}" class="bt-ahr ${state.ahr?'':'off'}">AHR999 · ${end.ahr?.toFixed(3)??'—'} ${state.ahr?'−':'+'}</button></div>
+      ${state.filter?`<div class="bt-filter-info"><span class="up">● ${lang('触下轨且 RSI ≤ 30','Lower touch + RSI ≤ 30')}</span><span class="down">● ${lang('触上轨且 RSI ≥ 70','Upper touch + RSI ≥ 70')}</span>${lang('仅辅助观察，严格阶段仍需八项全部满足。','Overlay only. The strict stage still requires all eight checks.')}</div>`:''}
       <div class="bt-graphic"></div><div class="bt-readout" id="bt-readout">${readout(end)}</div><div class="bt-signal-tools"><div class="bt-kinds">${[0,2,4].map(signalFilter).join('')}</div>${state.chartEnd!=null?btn('resetChart','回到截止日'):''}</div></div>
       <aside class="bt-inspector">${currentCard(current)}<h2 class="bt-review-title">信号复盘</h2><label class="bt-jump">定位历史信号 <select aria-label="定位历史信号" data-b-filter="marker"><option value="" ${selected?'':'selected'}>选择日期</option>${choices}</select></label>
       ${reviewCard(selected)}</aside></section>`;
@@ -251,6 +274,7 @@
     if(a==='sync'){refresh(true);return;}
     if(a==='ahr')state.ahr=!state.ahr;
     if(a==='rsi')state.rsi=!state.rsi;
+    if(a==='filter'){state.filter=!state.filter;if(state.filter)state.rsi=true;}
     if(a==='evidence'){state.evidence=true;render();el().querySelector('[data-fold="evidence"]').scrollIntoView({block:'start'});return;}
     if(a==='resetChart'){state.chartEnd=null;state.marker=null;}
     if(a==='back'||a==='next'||a==='latest'){select(a==='latest'?rows.length-1:idx()+(a==='back'?-1:1));return;}
